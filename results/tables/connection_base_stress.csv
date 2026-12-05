@@ -1,0 +1,3 @@
+case,source_cap_mva,hours_existing_load_exceeds_cap,peak_existing_source_mva
+normal,5,72,5.542402378
+backup_62,5,60,5.485610705

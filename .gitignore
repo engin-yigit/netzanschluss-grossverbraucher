@@ -1,0 +1,16 @@
+.venv/
+.venv-docs/
+.cache/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+data/raw/
+results/generated/
+*.aux
+*.log
+*.synctex.gz
+*.zip
+.DS_Store
+.env

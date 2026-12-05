@@ -1,0 +1,102 @@
+{
+  "network": {
+    "site_bus": 46,
+    "main_bus": 1,
+    "main_line": [
+      1,
+      2
+    ],
+    "backup_buses": [
+      36,
+      62,
+      88
+    ],
+    "selected_backup": 62,
+    "base_mva": 10.0,
+    "nominal_kv": 22.0,
+    "frequency_hz": 50.0,
+    "voltage_min_pu": 0.95,
+    "voltage_max_pu": 1.05
+  },
+  "demand": {
+    "request_mw": 2.5,
+    "site_pf": 0.95,
+    "timezone": "Europe/Oslo",
+    "weekday_start_hour": 6,
+    "weekday_end_hour": 22,
+    "saturday_start_hour": 6,
+    "saturday_end_hour": 14,
+    "weekday_factor": 1.0,
+    "saturday_factor": 0.6,
+    "standby_factor": 0.25
+  },
+  "sources": {
+    "reference_vm_pu": 1.0,
+    "voltage_cases_pu": [
+      0.98,
+      1.0,
+      1.02
+    ],
+    "capacity_cases_mva": [
+      6.0,
+      8.0
+    ],
+    "stress_capacity_mva": 5.0,
+    "sweep_mva": [
+      5.0,
+      10.1,
+      0.5
+    ]
+  },
+  "sensitivity": {
+    "site_pf_low": 0.9,
+    "site_pf_unity": 1.0,
+    "existing_q_low": 0.75,
+    "existing_q_high": 1.25,
+    "network_brackets_mw": [
+      2.5,
+      5,
+      8
+    ]
+  },
+  "schedule": {
+    "winter_months": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "step_mw": 0.05,
+    "reserve_mw": 0.05
+  },
+  "solver": {
+    "calculate_voltage_angles": true,
+    "tolerance_mva": 1e-09,
+    "recycle": {
+      "bus_pq": true,
+      "trafo": false,
+      "gen": false
+    },
+    "resolution_mw": 0.001,
+    "replay_tolerance": [
+      1e-07,
+      1e-08,
+      1e-05
+    ],
+    "fixed_point_iterations": 35,
+    "fixed_point_tolerance": 1e-10,
+    "flow_network_tolerance": 1e-09,
+    "flow_source_mva_tolerance": 1e-08,
+    "root_xtol": 1e-07,
+    "fresh_max_iterations": 30,
+    "fresh_validation_tolerance": [
+      1e-08,
+      1e-08,
+      1e-07,
+      1e-06
+    ],
+    "firm_rounding_per_mw": 1000,
+    "voltage_rounding_per_pu": 1000
+  }
+}

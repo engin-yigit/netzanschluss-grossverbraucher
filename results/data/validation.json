@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "created": "2026-12-01",
+    "script": "scripts/write_delivery_data.py",
+    "config_sha256": "65d14209f83d0f8300601367a117d5d8e8ccd29d4a941881ec45d521eb5e050b",
+    "input_sha256": "fdef4d0ed1bf541896aadc9c40bff0b12369ae349bf162dfed45d0c33f5da4c8",
+    "result_tables_sha256": {
+      "review_source_curve.csv": "1a2993823b906b27308c79ab4e5817b3d4c6759ca63c5f1338e348562058e596",
+      "delivery_transfer_option.csv": "b94030aee33775961abe410f4d3d5e07148436623c03e067cd4b3461c5dab376",
+      "review_calendar_summary.csv": "a0541341f489a4708651b47b8d41e5f92117cb755fbf6279cf0e82da92f1c0b8",
+      "delivery_line_lengths.csv": "61fe145c0b30ead0c34c895731c9c7ec9d5ad990b7df307fd87422e3d12785b5",
+      "review_reinforcement.csv": "4ad8ff7c170792c319a76aee7dd7dca6090ba19487c8aedc4b03af23e396a0f9",
+      "review_reinforcement_lines.csv": "91758f1312d3d90d55ac09aced55a76af4b7816b17ed86ac90c46abc16c7ce0d",
+      "published_comparison.csv": "e48b19a64d4c1b09a37210baebd80e187832bdbbb2d734d6beb88c48f0bea0dd",
+      "review_fresh_solutions.csv": "fb24e4fcd550bc19e342def596f3c8041e7c8020c8b716aa4f43725c5985f3d1",
+      "review_calendar_audit.csv": "6cd056d525855f039dadeb691487812d0ce3a10d5cb404eb3f918a5808d0bbc0",
+      "delivery_transfer_audit.csv": "b5960f1e6d017c37ed9e6d044e9123abd6781ba38ffecfba18611e9e9eee43f1"
+    },
+    "seed": null,
+    "pandapower_version": "3.2.1"
+  },
+  "test_count": 17,
+  "fresh_power_flow_count": 86,
+  "fresh_power_flow_sources": [
+    "review_fresh_solutions.csv",
+    "review_calendar_audit.csv",
+    "delivery_transfer_audit.csv"
+  ],
+  "hand_calculations": {
+    "line_loading": {
+      "line": "59–60",
+      "current_a": 215.6594899,
+      "rating_a": 170.0,
+      "calculated_percent": 126.85852347058824,
+      "reported_percent": 126.8585235,
+      "source": "review_reinforcement_lines.csv"
+    },
+    "active_power_balance": {
+      "source_mw": 6.605693434,
+      "demand_mw": 6.407177285,
+      "calculated_loss_mw": 0.198516149,
+      "reported_loss_mw": 0.1985161403,
+      "source": "published_comparison.csv"
+    }
+  }
+}

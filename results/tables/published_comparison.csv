@@ -1,0 +1,2 @@
+demand_mw,source_p_mw,source_q_mvar,source_mva,loss_mw,min_vm_pu,min_vm_bus,max_vm_pu,voltage_violation,max_line_pct,max_line,bus_21_vm_pu,bus_46_vm_pu,p_balance_error_mw,q_balance_error_mvar,max_abs_voltage_error_pu,max_abs_angle_error_deg,max_abs_terminal_flow_error_mw_or_mvar
+6.407177285,6.605693434,1.80852081,6.848790643,0.1985161403,0.9527882081,96,1,False,58.17830673,5–7,0.9867901055,0.9647142059,8.853353772e-09,8.032504661e-10,1.530506832e-10,1.448629483e-08,3.362800527e-08
