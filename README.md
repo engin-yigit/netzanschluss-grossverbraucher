@@ -2,19 +2,19 @@
 
 *Modellstudie mit Python und pandapower im 22-kV-CINELDI-Referenznetz*
 
-![Python 3.11](https://img.shields.io/badge/Python-3.11-blue) ![pandapower 3.2.1](https://img.shields.io/badge/pandapower-3.2.1-blue) ![Lizenz MIT](https://img.shields.io/badge/Code-MIT-green)
+![Python 3.11](https://img.shields.io/badge/Python-3.11-blue) ![pandapower 3.2.1](https://img.shields.io/badge/pandapower-3.2.1-orange) ![Lizenz MIT](https://img.shields.io/badge/Lizenz-MIT-green)
 
 ## Auf einen Blick
 
 **Frage.** Wie lässt sich ein Industrieverbraucher mit 2,5 MW angefragter Anschlussleistung unter den untersuchten Netzannahmen anschließen?
 
-**Ergebnis im Modell.** Die angefragte Profilspitze von 2,5 MW ist ohne Netzverstärkung und ohne Bezugsbegrenzung unter den untersuchten Bedingungen nicht möglich. Bei angenommenen 8 MVA sind gemeinsam für Normalbetrieb und ausgewählten Ersatzversorgungsfall 0,911 MW ohne Bezugsbegrenzung möglich. Das Betreiberkommando erlaubt im Normalbetrieb 1,573 MW und reduziert im Ersatzfall um höchstens 0,662 MW. Die Verstärkung von 1,014 km ermöglicht im Modell 2,5 MW bei verfügbarer Einspeiseleistung von 8,37 MVA im Normalbetrieb und 8,16 MVA im Ersatzfall unter den jeweils untersuchten Spannungseinstellungen.
+**Ergebnis im Modell.** Ohne Netzverstärkung und ohne Bezugsbegrenzung sind die angefragten 2,5 MW im Modell nicht möglich. Bei angenommenen 8 MVA sind ohne Begrenzung gemeinsam für Normalbetrieb und Ersatzfall nur 0,911 MW möglich. Mit Betreiberkommando sind im Normalbetrieb 1,573 MW möglich; begrenzt wird nur im Ersatzfall. Eine Leitungsverstärkung von 1,014 km ermöglicht 2,5 MW, benötigt aber mehr als 8 MVA am Einspeisepunkt.
 
 | Kennzahl | Wert | Bedeutung |
 | --- | --- | --- |
-| Normalbetrieb, 6 MVA | **0,409 MW** | Profilspitze ohne Bezugsbegrenzung |
-| Ausgewählter Ersatzversorgungsfall, 8 MVA | **0,911 MW** | Profilspitze ohne Bezugsbegrenzung |
-| Betreiberkommando, 8 MVA | **0,662 MW** | maximale Reduzierung des auf 1,573 MW ausgelegten Profils |
+| Normalbetrieb, 6 MVA | **0,409 MW** | Spitze ohne Begrenzung |
+| Ersatzfall, 8 MVA | **0,911 MW** | Spitze ohne Begrenzung |
+| Betreiberkommando, 8 MVA | **0,662 MW** | Max. Reduzierung des 1,573-MW-Profils |
 
 ![Am kritischen Tag begrenzt das Betreiberkommando den Leistungsbezug im Ersatzversorgungsfall](results/figures/kritischer_tag.png)
 
@@ -46,7 +46,7 @@ Für das untersuchte 2,5-MW-Profil ergeben sich bei 8 MVA im ausgewählten Ersat
 
 ### Verstärkung
 
-Die Verstärkungsvariante betrifft die Leitungen 52–53, 58–59 und 59–60 mit zusammen 1,014 km. [Daten](results/tables/delivery_line_lengths.csv) Weitere Bedingungen stehen im [Bericht](results/reports/Netzanschluss_Grossverbraucher_Bericht_DE.pdf).
+Die Verstärkungsvariante betrifft die Leitungen 52–53, 58–59 und 59–60 mit zusammen 1,014 km. [Daten](results/tables/delivery_line_lengths.csv) Dafür sind am Einspeisepunkt 8,37 MVA im Normalbetrieb und 8,16 MVA im Ersatzfall nötig. [Daten](results/tables/review_reinforcement.csv) Weitere Bedingungen stehen im [Bericht](results/reports/Netzanschluss_Grossverbraucher_Bericht_DE.pdf).
 
 ## Validierung
 
