@@ -1,6 +1,6 @@
 # Methodik
 
-Stand: 01.12.2026
+Stand: 10.12.2026
 
 Die Modellstudie untersucht einen Verbraucher in einem 22-kV-Referenznetz für den Normalbetrieb und einen ausgewählten Ersatzversorgungsfall. Parameter und Annahmen stehen in [config/study.json](config/study.json); die Referenzdaten sind über das [Manifest](data/cineldi_manifest.json) dokumentiert.
 
@@ -18,7 +18,9 @@ Die Modellstudie untersucht einen Verbraucher in einem 22-kV-Referenznetz für d
 
 [scripts/reproduce.py](scripts/reproduce.py) führt die fünf Rechenmodule in dieser Reihenfolge in einem leeren temporären Ergebnisverzeichnis aus und schreibt die 22 Tabellen nach erfolgreichem Abschluss nach [results/tables/](results/tables/); danach erzeugt es die beiden abgeleiteten Dateien. Diagramme und Berichte werden anschließend gesondert erstellt; die Grafikberechnung startet keine Lastflussrechnung. Für bytegleiche PDF-Ausgaben am selben Tag verwendet die Standardausführung einen PDF-Erstellungszeitstempel auf Tagesbeginn UTC; der Fuß nennt das tatsächliche Erstellungsdatum.
 
-Die Zeitreihenrechnung nutzt eine Fixpunktiteration. Kritische Betriebspunkte werden unabhängig mit pandapower und dem Newton–Raphson-Verfahren nachgerechnet. [scripts/verify_delivery.py](scripts/verify_delivery.py) prüft Dateien, Modellresultate und interne Links; [tests/](tests/) ergänzt die Prüfung. Der kalenderbasierte Plan wird auf demselben Referenzjahr geprüft. Im Test mit ausgelassenem Monat treten unter anderem bei 8 MVA im ausgewählten Ersatzversorgungsfall drei Stunden mit Grenzwertverletzung auf; ein unabhängiges weiteres Jahr liegt nicht vor.
+Die stündliche Anschlussrechnung verwendet pandapower mit Newton–Raphson. Die direkte Jahresrechnung für Sensitivitäten und Maßnahmen verwendet eine Fixpunktiteration. Die Prüftabellen dokumentieren Nachrechnungen ausgewählter Betriebspunkte mit neu aufgebauten pandapower-Netzen und Newton–Raphson. Wiederholungen desselben Betriebspunkts in mehreren Prüfreihen werden als eigene Prüfzeilen gezählt. Der Vergleich mit der veröffentlichten Lastflusslösung ist der externe Referenznachweis. Die zwei Handrechnungen prüfen die arithmetische Konsistenz gespeicherter Werte.
+
+[scripts/verify_delivery.py](scripts/verify_delivery.py) prüft lokale Links, die abgeleiteten Dateien samt Prüfsummen und ausgewählte Modellresultate. Es prüft die Grenzen der festen Profile an den kritischen Stunden, das Betreiberkommando bei 8 MVA und die gewählte Verstärkungsvariante. Für die vollständigen Stunden-, Kalender- und Sensitivitätsrechnungen gibt es die in der Tabelle genannten Rechenmodule. [tests/](tests/) ergänzt die Prüfung. Der kalenderbasierte Plan wird auf demselben Referenzjahr geprüft. Im Test mit ausgelassenem Monat treten unter anderem bei 8 MVA im ausgewählten Ersatzversorgungsfall drei Stunden mit Grenzwertverletzung auf. Ein unabhängiges weiteres Jahr liegt nicht vor.
 
 Die Quellkapazitäten, Spannungsband und Industrieverbrauchsprofil sind Szenarioannahmen und keine Betreiberangaben. Die Energie des Ersatzversorgungsfalls ist bei angenommener ganzjähriger Anwendung berechnet und beschreibt keinen tatsächlichen jährlichen Ausfall. Das Netz ist ein norwegisches Referenznetz; die Übertragbarkeit auf einen konkreten deutschen Anschluss muss gesondert geklärt werden.
 

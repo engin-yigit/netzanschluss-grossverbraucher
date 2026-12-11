@@ -75,7 +75,7 @@ def decision_rows(tables, config):
               normal_source_voltage_pu=normal["source_vm_pu"], backup_source_voltage_pu=restoration["source_vm_pu"],
               request_peak_mw=str(demand["request_mw"]), common_profile_peak_mw=common,
               backup_ceiling_mw=restoration["firm_mw"],
-              decision="Gemeinsame Profilspitze ohne Bezugsbegrenzung bei angenommener Einspeiseleistung " + cap + " MVA.",
+              decision=f"Gemeinsame Profilspitze im Modell ohne Bezugsbegrenzung bei angenommenen {cap} MVA.",
               sources="review_source_curve.csv"),
         build(option="Betreiberkommando", operating_state="Normalbetrieb; Begrenzung im ausgewählten Ersatzversorgungsfall",
               critical_element=restoration["limit"], critical_time_utc=restoration["critical_utc"],
@@ -83,7 +83,7 @@ def decision_rows(tables, config):
               normal_source_voltage_pu=normal["source_vm_pu"], backup_source_voltage_pu=restoration["source_vm_pu"],
               normal_profile_peak_mw=command["normal_firm_peak_mw"],
               backup_ceiling_mw=command["transfer_allowable_ceiling_mw"], max_reduction_mw=command["max_reduction_mw"],
-              decision="Begrenzung vor Wiederzuschaltung; Reduzierung bezieht sich auf das Normalprofil.",
+              decision="Im Modell wirkt die Begrenzung vor Wiederzuschaltung. Der MW-Wert ist die maximale Reduzierung des Normalprofils.",
               sources="delivery_transfer_option.csv;review_source_curve.csv"),
         build(option="Flexibler Bezug", operating_state="Normalbetrieb und ausgewählter Ersatzversorgungsfall",
               assumed_supply_mva=cap, normal_source_voltage_pu=normal["source_vm_pu"],
@@ -99,7 +99,8 @@ def decision_rows(tables, config):
               reinforcement_length_km=fixed(sum(decimal(row["length_km"]) for row in lengths), 3),
               required_normal_supply_mva=fixed(reinforced_normal["required_source_mva"], 2, ROUND_CEILING),
               required_backup_supply_mva=fixed(reinforced_backup["required_source_mva"], 2, ROUND_CEILING),
-              decision="Parallele Leitungsabschnitte; Sammelschienenspannung normal " + normal_v + " pu, Ersatz " + backup_v + " pu.",
+              decision=f"Modellvariante mit Parallelleitungen und Sammelschienenspannung von "
+                       f"{normal_v} pu im Normalbetrieb und {backup_v} pu im Ersatzfall.",
               sources="delivery_line_lengths.csv;review_reinforcement.csv"),
     ]
 

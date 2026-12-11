@@ -129,9 +129,6 @@ class PageCounter(Canvas):
                 del os.environ["SOURCE_DATE_EPOCH"]
         self.saved_states = []
         self.report_type = report_type
-        self.setAuthor("Engin Yigit")
-        self.setTitle(REPORT_TITLE)
-        self.setSubject("Modellstudie mit ausgewähltem Ersatzversorgungsfall")
 
     def showPage(self):
         self.saved_states.append(dict(self.__dict__))
@@ -210,7 +207,9 @@ class Builder:
     def build(self, output, report_type):
         doc = SimpleDocTemplate(str(output), pagesize=(210 * mm, 297 * mm), leftMargin=18 * mm,
                                 rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=21 * mm,
-                                author="Engin Yigit", title=REPORT_TITLE)
+                                author="Engin Yiğit", title=f"{REPORT_TITLE} - {report_type}",
+                                subject="Modellstudie mit ausgewähltem Ersatzversorgungsfall",
+                                creator="P3-Berichtsgenerator mit ReportLab")
         doc.build(self.story, canvasmaker=lambda *args, **kwargs: PageCounter(*args, report_type=report_type, **kwargs))
 
 
@@ -223,7 +222,10 @@ def data_sources(builder):
     builder.p("review_source_curve.csv · delivery_transfer_option.csv · review_reinforcement.csv · "
               "delivery_line_lengths.csv · review_calendar_summary.csv · review_reinforcement_lines.csv · "
               "published_comparison.csv · review_sensitivity.csv · hourly_baseline.csv", "small")
-    builder.p('CINELDI-Referenzdaten: ' + source_link("Zenodo, Version 2023-03-06") +
+    builder.p('CINELDI-Referenzdaten von Sperstad et al. (' + source_link("Zenodo, Version 2023-03-06") +
+              ', <link href="https://creativecommons.org/licenses/by/4.0/" color="#17687b">CC BY 4.0</link>). '
+              'Im Modell um Industrieverbrauch, Ersatzschaltung und Netzvarianten ergänzt. '
+              'Weitere Quellen' +
               ' · <link href="https://doi.org/10.1016/j.dib.2023.109025" color="#17687b">Datenartikel</link> · '
               '<link href="https://www.sintef.no/globalassets/project/cineldi/cineldi-report_5-2024-wp6_case-study.pdf" color="#17687b">SINTEF 05:2024</link> · '
               '<link href="https://www.netze-bw.de/netzanschluss/flexible-netzanschlussvereinbarung" color="#17687b">Netze BW, flexibler Netzanschluss</link>.', "small")
@@ -247,12 +249,28 @@ def firm_table(study):
 
 
 def options(study):
-    c=study.command
+    c = study.command
+    supply = german(study.cap_high)
+    normal_v = german(study.package_n["source_vm_pu"], 3)
+    backup_v = german(study.package_b["source_vm_pu"], 3)
     return [
-        ("Fester Anschluss", f"Gemeinsame Profilspitze bei {german(study.cap_high,0)} MVA und Referenzspannung {study.firm(study.cap_high,study.backup)} MW.", "review_source_curve.csv"),
-        ("Betreiber-<br/>kommando", f"Normalprofil {german(c['normal_firm_peak_mw'],3)} MW. Ersatzgrenze {german(c['transfer_allowable_ceiling_mw'],3)} MW. Höchstens {german(c['max_reduction_mw'],3)} MWh je Stunde gegenüber diesem Profil.", "delivery_transfer_<br/>option.csv"),
-        ("Flexibler Bezug", f"Bei {german(study.demand['request_mw'],1)} MW Bedarfsspitze bleiben {german(study.joint['unserved_mwh'],2)} MWh im Referenzjahr bei gemeinsamer stündlicher Begrenzung nicht gedeckt.", "review_calendar_<br/>summary.csv"),
-        ("Netzverstärkung", f"Parallelkreise {', '.join(r['line'] for r in study.lengths)}, insgesamt {german(study.total_length,3)} km. Normal {ceil_mva(study.package_n['required_source_mva'])} MVA, Ersatz {ceil_mva(study.package_b['required_source_mva'])} MVA.", "review_reinforcement.csv<br/>delivery_line_lengths.csv"),
+        ("Fester Anschluss",
+         f"Gemeinsame Profilspitze bei {supply} MVA und Referenzspannung "
+         f"{study.firm(study.cap_high,study.backup)} MW.", "review_source_curve.csv"),
+        ("Betreiber-<br/>kommando",
+         f"Bei {supply} MVA beträgt die Spitze des Normalprofils {german(c['normal_firm_peak_mw'],3)} MW. Ersatzgrenze "
+         f"{german(c['transfer_allowable_ceiling_mw'],3)} MW. Maximale Leistungsreduzierung "
+         f"gegenüber diesem Profil {german(c['max_reduction_mw'],3)} MW.", "delivery_transfer_<br/>option.csv"),
+        ("Flexibler Bezug",
+         f"Bei {supply} MVA bleiben {german(study.joint['unserved_mwh'],2)} MWh nicht gedeckt. Szenario mit "
+         f"{german(study.demand['request_mw'],1)} MW Bedarfsspitze und stündlicher Begrenzung. "
+         "Der ausgewählte Ersatzfall wird für das ganze Referenzjahr unterstellt.", "review_calendar_<br/>summary.csv"),
+        ("Netzverstärkung",
+         f"Für {german(study.demand['request_mw'],1)} MW im Modell. Parallelkreise "
+         f"{', '.join(r['line'] for r in study.lengths)}, insgesamt {german(study.total_length,3)} km. "
+         f"Normal {normal_v} pu und {ceil_mva(study.package_n['required_source_mva'])} MVA. "
+         f"Ersatz {backup_v} pu und {ceil_mva(study.package_b['required_source_mva'])} MVA.",
+         "review_reinforcement.csv<br/>delivery_line_lengths.csv"),
     ]
 
 
@@ -261,9 +279,9 @@ def make_summary(s, b):
     b.p(REPORT_TITLE, "title")
     b.p("Modellstudie im CINELDI-Referenznetz mit pandapower", "small")
     b.p("Kernbefund", "heading")
-    b.callout(f"Unter der Annahme von {german(s.cap_high,0)} MVA verfügbarer Leistung ist bei Referenzspannung "
+    b.callout(f"Im Modell ermöglicht die Annahme von {german(s.cap_high,0)} MVA verfügbarer Leistung bei Referenzspannung "
               f"ein Profil mit {s.firm(s.cap_high,s.backup)} MW Spitze in beiden untersuchten Zuständen ohne "
-              f"Bezugsbegrenzung zulässig. Das im Normalbetrieb mögliche Profil mit "
+              f"Bezugsbegrenzung. Das im Normalbetrieb mögliche Profil mit "
               f"{german(s.command['normal_firm_peak_mw'],3)} MW wird im ausgewählten Ersatzversorgungsfall "
               f"auf {german(s.command['transfer_allowable_ceiling_mw'],3)} MW begrenzt.")
     b.p("Planungsfrage", "heading")
@@ -295,16 +313,18 @@ def make_summary(s, b):
     b.p("Die stündliche flexible Begrenzung setzt Kenntnis der Lasten voraus. Der Kalender wurde aus "
         "demselben Referenzjahr abgeleitet. Der Test mit ausgelassenem Monat zeigt Grenzwertverletzungen "
         "und ersetzt keine Prüfung mit weiteren Jahren.")
-    b.p(f"Die nicht gedeckte Energie von {german(s.joint['unserved_mwh'],2)} MWh bezieht sich auf den Bedarf mit "
-        f"{german(d['request_mw'],1)} MW Spitze. Die bis zu {german(s.max_reduction,3)} MWh "
-        "je Ersatzstunde beziehen sich auf das niedrigere Normalprofil. Für eine jährliche Ausfallenergie "
+    b.p(f"Die nicht gedeckte Energie von {german(s.joint['unserved_mwh'],2)} MWh bezieht sich auf das "
+        f"{german(d['request_mw'],1)}-MW-Profil im ganzjährig angenommenen Ersatzfall. "
+        f"Die maximale Leistungsreduzierung von {german(s.max_reduction,3)} MW auf Betreiberkommando "
+        "bezieht sich auf das niedrigere Normalprofil. Für eine tatsächliche jährliche Ausfallenergie "
         "sind Häufigkeit, Dauer und Zeitpunkt der Störungen sowie die Umschaltunterbrechung erforderlich.")
     b.figure("kritischer_tag.png", 99.4, f"Kritischer Tag im ausgewählten Ersatzversorgungsfall bei "
              f"{german(s.cap_high,0)} MVA angenommener Einspeiseleistung. Die Nachfrageprofile besitzen unterschiedliche Spitzen.")
     b.p("Nachweis", "heading")
-    b.p(f"Symmetrischer AC-Lastfluss, direkte Jahresrechnung mit Fixpunktiteration. "
-        f"{german(s.fresh)} ausgewählte Betriebspunkte wurden mit neu aufgebauten pandapower-Netzen "
-        "per Newton–Raphson verglichen. Die Zahlen stammen aus den genannten Ergebnisdateien.", "small")
+    b.p("Stündliche Anschlussrechnung mit Newton–Raphson. Direkte Jahresrechnung für Sensitivitäten und "
+        f"Maßnahmen mit Fixpunktiteration. Die drei Prüftabellen dokumentieren {german(s.fresh)} "
+        "Nachrechnungen mit neu aufgebauten pandapower-Netzen und Newton–Raphson, einschließlich "
+        "wiederholter Betriebspunkte.", "small")
     data_sources(b)
 
 
@@ -366,7 +386,7 @@ def make_report(s, b):
     b.p("Berechnungsweg", "heading")
     b.p("Die stündliche Anschlussrechnung verwendet pandapower mit Newton–Raphson. Die direkte "
         "Jahresrechnung für Sensitivitäten und Maßnahmen verwendet eine Fixpunktiteration. "
-        "Kritische Betriebspunkte werden mit neu aufgebauten pandapower-Netzen nachgerechnet. "
+        "Ausgewählte Betriebspunkte werden mit neu aufgebauten pandapower-Netzen nachgerechnet. "
         "Die Grenzwerte des Bestands werden vor Anschluss der neuen Last geprüft.")
     b.page()
 
@@ -382,26 +402,25 @@ def make_report(s, b):
             [.30,.32,.38])
     line=s.line
     calculated = Decimal(line["peak_amp"]) / Decimal(line["rating_amp"]) * 100
-    b.p("Handrechnung der Leitungsauslastung", "heading")
+    b.p("Arithmetische Kontrolle der Leitungsauslastung", "heading")
     b.p(f"Für Leitung {line['line']} im ausgewählten Ersatzversorgungsfall bei voller angefragter "
         f"Profilspitze zeigt review_reinforcement_lines.csv einen maximalen Strom von "
         f"{german(line['peak_amp'],2)} A und einen Dauerstromgrenzwert von {german(line['rating_amp'],0)} A.")
-    b.callout(f"Handrechnung: {german(line['peak_amp'],2)} A / {german(line['rating_amp'],0)} A "
+    b.callout(f"{german(line['peak_amp'],2)} A / {german(line['rating_amp'],0)} A "
               f"× 100 = {german(calculated,2)} %. Der gespeicherte Lastflusswert beträgt "
               f"{german(line['peak_loading_pct'],2)} %. Die Rechnung verwendet die ungerundeten Tabellenwerte.")
     source_p = Decimal(pub["source_p_mw"])
     demand_p = Decimal(pub["demand_mw"])
     loss_p = Decimal(pub["loss_mw"])
     balance = source_p - demand_p
-    b.p("Handrechnung der Wirkleistungsbilanz", "heading")
+    b.p("Arithmetische Kontrolle der Wirkleistungsbilanz", "heading")
     b.p("Die Einspeisung, Last und Netzverluste des Referenzvergleichs stammen aus "
         "published_comparison.csv. Alle angezeigten Leistungen sind auf sechs Nachkommastellen gerundet.")
     b.callout(f"Einspeisung − Last = Verluste<br/>{german(source_p,6)} MW − {german(demand_p,6)} MW "
               f"= {german(balance,6)} MW. Der gespeicherte Verlust beträgt {german(loss_p,6)} MW.")
-    b.p(f"{german(s.fresh)} ausgewählte Betriebspunkte aus Sensitivitäts-, Kalender- und "
-        "Betreiberkommando-Rechnungen wurden mit neu aufgebautem Netz und Newton–Raphson "
-        "verglichen. Die Einzelwerte stehen in review_fresh_solutions.csv, "
-        "review_calendar_audit.csv und delivery_transfer_audit.csv.")
+    b.p(f"{german(s.fresh)} Nachrechnungen mit neu aufgebauten Netzen und Newton–Raphson "
+        "sind dokumentiert, einschließlich wiederholter Betriebspunkte. Die Einzelwerte stehen in "
+        "review_fresh_solutions.csv, review_calendar_audit.csv und delivery_transfer_audit.csv.")
     b.p("Die Jahresrechnung kontrolliert zusätzlich versorgte Lasten, Leistungsbilanz, "
         "Konvergenz sowie die zulässigen Spannungs-, Strom- und Einspeisegrenzen.")
     b.page()
@@ -424,16 +443,24 @@ def make_report(s, b):
     b.p("6  Optionen und Entscheidung", "chapter")
     b.table("Vergleich der Handlungsoptionen", ["Option", "Ergebnis und Voraussetzungen", "Ergebnisdatei"],
             options(s), [.19,.55,.26])
-    b.p("Der Kalender wurde mit dem Referenzjahr abgeleitet und im selben Jahr überprüft. "
-        f"Bei {german(s.cap_high,0)} MVA und {german(d['request_mw'],1)} MW Bedarfsspitze ergibt "
-        f"der Kalender {german(s.fitted['unserved_mwh'],2)} MWh nicht gedeckte Nachfrage. "
+    b.p("Bei 8 MVA und ganzjährig unterstellter Ersatzversorgung beträgt die maximale Leistungsreduzierung "
+        f"mit stündlicher Begrenzung {german(s.joint['max_reduction_mw'],3)} MW. Die längste zusammenhängende "
+        f"Reduzierung dauert {s.joint['longest_event_h']} Stunden. Der höchste Energiefehlbetrag je "
+        f"Ereignis beträgt {german(s.joint['max_event_mwh'],2)} MWh. Quelle: review_calendar_summary.csv.")
+    b.p("Der feste Kalenderplan wurde aus den gemeinsamen Stundenlimits des Referenzjahres abgeleitet "
+        "und für beide Betriebszustände im selben Jahr geprüft. "
+        f"Bei {german(s.cap_high,0)} MVA und {german(d['request_mw'],1)} MW Bedarfsspitze bleiben "
+        f"mit diesem Plan im Normalbetrieb und im ausgewählten Ersatzfall jeweils "
+        f"{german(s.fitted['unserved_mwh'],2)} MWh nicht gedeckt. "
         f"Im Test mit ausgelassenem Monat entstehen im Ersatzfall {s.holdout['unsafe_hours']} "
         "Stunden mit Grenzwertverletzung. Quelle: review_calendar_summary.csv.")
-    b.p(f"Für die geprüfte Netzverstärkung gilt im Normalbetrieb eine angenommene Sammelschienenspannung "
-        f"von {german(s.package_n['source_vm_pu'],3)} pu und im Ersatzfall von "
-        f"{german(s.package_b['source_vm_pu'],3)} pu. Die jeweils gerundete erforderliche Leistung "
-        "am Einspeisepunkt umfasst die Bestandslasten. Die drei Parallelkreise sind in beiden "
-        "Betriebszuständen berücksichtigt. Quelle: review_reinforcement.csv.")
+    reference_v = str(Decimal(str(s.sources["reference_vm_pu"])).normalize())
+    reference_package = one(s.reinforcement, case=s.normal, source_vm_pu=reference_v, parallel_lines=s.package)
+    b.p(f"Mit den drei Parallelkreisen bleiben bei {german(reference_v,3)} pu im Normalbetrieb "
+        f"{reference_package['voltage_violation_hours']} Stunden mit Unterspannung. Die modellierte Schwelle "
+        f"für das Paket liegt bei rund {german(s.package_n['normal_package_voltage_threshold_pu'],4)} pu. "
+        "Die Tabelle nennt die geprüfte Einstellung. Beide Leistungsangaben umfassen die Bestandslasten. "
+        "Quelle: review_reinforcement.csv.")
     b.p("Die Machbarkeit von Betriebsmaßnahmen hängt von der Mindestprozessleistung, den "
         "Reaktionszeiten und der Kommunikation zwischen Netzbetreiber und Anschlussnehmer ab.")
     b.page()
@@ -468,6 +495,10 @@ def make_report(s, b):
              [f"Bestandslast Q/P × {german(low_q['existing_q_multiplier'],2)} bis × {german(high_q['existing_q_multiplier'],2)}",
               f"{german(common_sensitivity('existing_q_high'),3)}–{german(common_sensitivity('existing_q_low'),3)} MW", "review_sensitivity.csv"]],
             [.42,.22,.36])
+    high_v_normal = s.sensitivity("voltage_high", s.normal)
+    b.p(f"Bei {german(high_v_normal['source_vm_pu'],2)} pu steigt die Profilspitze im Normalbetrieb von "
+        f"{s.firm(s.cap_high,s.normal)} MW auf {german(high_v_normal['firm_mw'],3)} MW. "
+        "In diesem Fall begrenzt die verfügbare Einspeiseleistung. Quelle: review_sensitivity.csv.")
     b.p("Die Ergebnisse des Ersatzfalls beschreiben Lasten unter der Annahme, dass dieser Zustand "
         "im jeweiligen Intervall besteht. Für tatsächliche jährliche Energieausfälle sind "
         "Häufigkeit, Dauer und zeitliche Lage von Störungen sowie die Umschaltunterbrechung nötig.")
@@ -481,8 +512,11 @@ def make_report(s, b):
     b.p('<b>Referenznetz und Daten.</b> Sperstad et al., „Reference data set for a Norwegian medium voltage '
         'power distribution system“, Data in Brief. '
         '<link href="https://doi.org/10.1016/j.dib.2023.109025" color="#17687b">Datenartikel</link>.')
-    b.p('<b>Datenarchiv.</b> CINELDI MV reference system, Version 2023-03-06, CC BY 4.0. '
+    b.p('<b>Datenarchiv.</b> CINELDI MV reference system von Sperstad et al., Version 2023-03-06, '
+        '<link href="https://creativecommons.org/licenses/by/4.0/" color="#17687b">CC BY 4.0</link>. '
         '<link href="https://zenodo.org/records/7703070" color="#17687b">Zenodo 7703070</link>. '
+        "Das Szenariomodell ergänzt Industrieverbrauch, Ersatzschaltung und Varianten für Spannung, "
+        "Einspeiseleistung und Parallelleitungen. "
         "Lokaler Herkunftsnachweis: data/cineldi_manifest.json.")
     b.p('<b>Referenzfall.</b> SINTEF, CINELDI-Bericht 05:2024, Netzfall und Spannungsband. '
         '<link href="https://www.sintef.no/globalassets/project/cineldi/cineldi-report_5-2024-wp6_case-study.pdf" '

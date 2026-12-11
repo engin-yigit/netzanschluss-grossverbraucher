@@ -6,15 +6,15 @@
 
 ## Auf einen Blick
 
-**Frage.** Wie lässt sich ein Industrieverbraucher mit 2,5 MW angefragter Anschlussleistung unter den untersuchten Netzannahmen anschließen?
+**Frage.** Unter welchen Netzbedingungen kann ein Industrieverbraucher bis zu 2,5 MW Wirkleistung beziehen?
 
-**Ergebnis im Modell.** Ohne Netzverstärkung und ohne Bezugsbegrenzung sind die angefragten 2,5 MW im Modell nicht möglich. Bei angenommenen 8 MVA sind ohne Begrenzung gemeinsam für Normalbetrieb und Ersatzfall nur 0,911 MW möglich. Mit Betreiberkommando sind im Normalbetrieb 1,573 MW möglich; begrenzt wird nur im Ersatzfall. Eine Leitungsverstärkung von 1,014 km ermöglicht 2,5 MW, benötigt aber mehr als 8 MVA am Einspeisepunkt.
+**Ergebnis im Modell.** Bei 8 MVA verfügbarer Einspeiseleistung und 1,000 pu Quellspannung liegt die gemeinsame Profilspitze bei 0,911 MW. Mit Betreiberkommando sind im Normalbetrieb 1,573 MW möglich. Die Begrenzung greift im ausgewählten Ersatzfall. Für 2,5 MW in beiden Zuständen braucht die geprüfte Variante **1,014 km Parallelleitungen** und **mehr als 8 MVA** am jeweils aktiven Einspeisepunkt. Die Bedingungen im Modell sind **1,020 pu und 8,37 MVA im Normalbetrieb** sowie **1,000 pu und 8,16 MVA im Ersatzfall**.
 
-| Kennzahl | Wert | Bedeutung |
+| Kennzahl bei 8 MVA und 1,000 pu | Wert | Bedeutung |
 | --- | --- | --- |
-| Normalbetrieb, 6 MVA | **0,409 MW** | Spitze ohne Begrenzung |
-| Ersatzfall, 8 MVA | **0,911 MW** | Spitze ohne Begrenzung |
-| Betreiberkommando, 8 MVA | **0,662 MW** | Max. Reduzierung des 1,573-MW-Profils |
+| Normalbetrieb | **1,573 MW** | Profilspitze ohne Begrenzung |
+| Normalbetrieb und ausgewählter Ersatzfall | **0,911 MW** | Gemeinsame Profilspitze ohne Begrenzung |
+| Betreiberkommando | **0,662 MW** | Maximale Leistungsreduzierung im Ersatzfall gegenüber dem Normalprofil |
 
 ![Am kritischen Tag begrenzt das Betreiberkommando den Leistungsbezug im Ersatzversorgungsfall](results/figures/kritischer_tag.png)
 
@@ -40,17 +40,23 @@ Für den Standort am Knoten 46 werden feste und flexible Bezugsprofile, eine Beg
 
 Bei angenommenen 6 MVA ergeben sich 0,409 MW im Normalbetrieb und 0,475 MW im ausgewählten Ersatzversorgungsfall. Bei 8 MVA sind es 1,573 MW beziehungsweise 0,911 MW. [Daten](results/tables/review_source_curve.csv)
 
+Die hier verwendeten Profilspitzen stammen aus der direkten Jahresrechnung in `review_source_curve.csv`. Die stündliche Bisektionssuche in [connection_summary.csv](results/tables/connection_summary.csv) gibt in drei Fällen eine konservative Untergrenze an, die um 0,001 MW niedriger liegt. Die Werte der direkten Jahresrechnung liegen jeweils im protokollierten Suchintervall.
+
 ### Flexible und betreiberseitige Begrenzung
 
-Für das untersuchte 2,5-MW-Profil ergeben sich bei 8 MVA im ausgewählten Ersatzversorgungsfall und der stundengenauen technischen Referenz 556,32 MWh nicht gedeckte Energie, wenn diese Ersatzversorgung für jede Stunde des Referenzjahres angenommen würde; es ist kein tatsächlicher jährlicher Ausfallwert. [Daten](results/tables/review_calendar_summary.csv) Das Betreiberkommando bezieht sich auf ein Profil mit 1,573 MW Spitze und begrenzt dieses um höchstens 0,662 MW. [Daten](results/tables/delivery_transfer_option.csv)
+Für das 2,5-MW-Bedarfsprofil ergeben sich bei 8 MVA und stündlicher Begrenzung 556,32 MWh nicht gedeckte Energie, wenn die ausgewählte Ersatzversorgung für jede Stunde des Referenzjahres unterstellt wird. Das ist eine Szenariogröße. Die höchste Leistungsreduzierung beträgt 1,589 MW, die längste zusammenhängende Reduzierung dauert 16 Stunden und der größte Energiefehlbetrag je Ereignis beträgt 22,04 MWh. [Daten](results/tables/review_calendar_summary.csv)
+
+Das Betreiberkommando verwendet das Normalprofil mit 1,573 MW Spitze und begrenzt dieses im Ersatzfall um höchstens 0,662 MW. Die Leistungsreduzierung dieses Profils und die Energiesumme des 2,5-MW-Bedarfsprofils haben unterschiedliche Bezugsgrößen. [Daten](results/tables/delivery_transfer_option.csv)
 
 ### Verstärkung
 
-Die Verstärkungsvariante betrifft die Leitungen 52–53, 58–59 und 59–60 mit zusammen 1,014 km. [Daten](results/tables/delivery_line_lengths.csv) Dafür sind am Einspeisepunkt 8,37 MVA im Normalbetrieb und 8,16 MVA im Ersatzfall nötig. [Daten](results/tables/review_reinforcement.csv) Weitere Bedingungen stehen im [Bericht](results/reports/Netzanschluss_Grossverbraucher_Bericht_DE.pdf).
+Die Verstärkungsvariante betrifft die Leitungen 52–53, 58–59 und 59–60 mit zusammen 1,014 km. Bei 1,000 pu im Normalbetrieb bleiben mit den Parallelleitungen 173 Stunden mit Unterspannung. Die modellierte Spannungsschwelle für dieses Paket liegt bei rund 1,0066 pu. Für die ausgewiesenen 2,5 MW wurden 1,020 pu im Normalbetrieb und 1,000 pu im ausgewählten Ersatzversorgungsfall angesetzt. Die dafür benötigte Einspeiseleistung beträgt 8,37 MVA beziehungsweise 8,16 MVA. [Leitungslängen](results/tables/delivery_line_lengths.csv) · [Spannungs- und Leistungsnachweis](results/tables/review_reinforcement.csv)
 
 ## Validierung
 
-Die Referenzlastflusslösung wird mit der veröffentlichten Lösung verglichen. Handrechnung der Wirkleistungsbilanz: 6,605693 MW Einspeisung − 6,407177 MW Last = 0,198516 MW Verluste; dies stimmt gerundet mit dem gespeicherten Verlust überein. [Daten](results/tables/published_comparison.csv) Die zeitabhängigen Berechnungen verwenden eine Fixpunktiteration; 86 kritische Fälle wurden mit pandapower und Newton–Raphson erneut gelöst. `verify_delivery.py` prüft Ergebnisse, erneut gelöste Fälle und interne Dokumentationslinks; die Testsuite enthält 17 Tests.
+Die veröffentlichte Referenzlastflusslösung dient als externer Vergleich für das aufgebaute Netz. Die Wirkleistungsbilanz ist eine arithmetische Plausibilitätskontrolle der Tabellenwerte. Gerundet ergeben sich aus 6,605693 MW Einspeisung und 6,407177 MW Last 0,198516 MW Verluste. [Daten](results/tables/published_comparison.csv)
+
+Die stündliche Anschlussrechnung verwendet pandapower mit Newton–Raphson. Die direkte Jahresrechnung für Sensitivitäten und Maßnahmen verwendet eine Fixpunktiteration. Die drei Prüftabellen dokumentieren 86 Nachrechnungen mit neu aufgebauten Newton–Raphson-Modellen, darunter Wiederholungen desselben Betriebspunkts. [Validierungsdaten](results/data/validation.json) · [Prüfumfang](METHODIK.md)
 
 ## Grenzen und offene Punkte
 
@@ -88,4 +94,4 @@ Die vollständige Rechnung dauerte in einem sauberen lokalen Python-3.11-Umfeld 
 
 ## Quellen und Lizenz
 
-Die Datengrundlage ist der [CINELDI-Datensatz auf Zenodo](https://zenodo.org/records/7703070); ergänzende Veröffentlichungen und Nutzungsbedingungen stehen in [THIRD_PARTY.md](THIRD_PARTY.md). Die [MIT-Lizenz](LICENSE) gilt ausschließlich für den Projektcode; Fremddaten und externe Veröffentlichungen behalten ihre eigenen Rechte.
+Der [CINELDI-Datensatz von Sperstad et al.](https://zenodo.org/records/7703070) ist die Grundlage für das Szenariomodell und die daraus abgeleiteten Tabellen und Abbildungen. Quellen, Modelländerungen und der Geltungsbereich der [MIT-Lizenz für den Projektcode](LICENSE) stehen in [THIRD_PARTY.md](THIRD_PARTY.md).
