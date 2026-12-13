@@ -18,7 +18,7 @@ def german_decimal(value, places=1):
 
 
 def reference_scenario(tables):
-    curve = pd.read_csv(tables / "review_source_curve.csv")
+    curve = pd.read_csv(tables / "peak_supply_curve.csv")
     backup = CONFIG["network"]["selected_backup"]
     capacity = CONFIG["sources"]["capacity_cases_mva"][-1]
     selected = curve.loc[
@@ -32,7 +32,7 @@ def reference_scenario(tables):
 
 
 def line_diagram(tables, output):
-    lengths = pd.read_csv(tables / "delivery_line_lengths.csv")
+    lengths = pd.read_csv(tables / "parallel_line_lengths.csv")
     segments = [tuple(int(bus) for bus in line.split("–")) for line in lengths["line"]]
     if len(segments) != 3 or segments[1][1] != segments[2][0]:
         raise ValueError("The stored reinforcement segments cannot be shown in the selected path diagram")
@@ -40,7 +40,7 @@ def line_diagram(tables, output):
     customer = CONFIG["network"]["site_bus"]
     backup = CONFIG["network"]["selected_backup"]
     capacity = CONFIG["sources"]["capacity_cases_mva"][-1]
-    curve = pd.read_csv(tables / "review_source_curve.csv")
+    curve = pd.read_csv(tables / "peak_supply_curve.csv")
     normal = curve.loc[(curve["case"] == "normal") & (curve["variant"] == "reference")
                        & (curve["source_cap_mva"] == capacity)]
     if len(normal) != 1 or not str(normal.iloc[0]["internal_limit"]).startswith("voltage:"):
@@ -132,10 +132,10 @@ def critical_day(tables, output):
     backup = CONFIG["network"]["selected_backup"]
     flexible = day_data("connection_hourly.csv.gz", ["request_mw", "flexible_mw"],
                         source_cap_mva=capacity, case=f"backup_{backup}")
-    dispatch = day_data("delivery_transfer_hourly.csv.gz",
+    dispatch = day_data("transfer_hourly.csv.gz",
                         ["normal_mw", "transfer_mw", "transfer_max_line_pct", "transfer_max_line_pct_without_command"],
                         source_cap_mva=capacity)
-    transfer_summary = pd.read_csv(tables / "delivery_transfer_option.csv")
+    transfer_summary = pd.read_csv(tables / "transfer_option.csv")
     normal_peak = transfer_summary.loc[transfer_summary.source_cap_mva == capacity, "normal_firm_peak_mw"]
     if len(normal_peak) != 1:
         raise ValueError("The reference normal profile is missing or ambiguous")

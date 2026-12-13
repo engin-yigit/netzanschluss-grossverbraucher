@@ -73,16 +73,16 @@ class Study:
         # CSV serializes integral source capacities and voltages without trailing decimals.
         self.cap_low = str(Decimal(self.cap_low).normalize())
         self.cap_high = str(Decimal(self.cap_high).normalize())
-        self.curves = read("review_source_curve.csv")
-        self.sens = read("review_sensitivity.csv")
-        self.transfer = read("delivery_transfer_option.csv")
-        self.reinforcement = read("review_reinforcement.csv")
-        self.lines = read("review_reinforcement_lines.csv")
-        self.lengths = read("delivery_line_lengths.csv")
-        self.calendar = read("review_calendar_summary.csv")
+        self.curves = read("peak_supply_curve.csv")
+        self.sens = read("peak_sensitivity.csv")
+        self.transfer = read("transfer_option.csv")
+        self.reinforcement = read("reinforcement_cases.csv")
+        self.lines = read("reinforcement_lines.csv")
+        self.lengths = read("parallel_line_lengths.csv")
+        self.calendar = read("calendar_summary.csv")
         self.published = read("published_comparison.csv")[0]
-        self.fresh = sum(len(read(n)) for n in ("review_fresh_solutions.csv", "review_calendar_audit.csv",
-                                                "delivery_transfer_audit.csv"))
+        self.fresh = sum(len(read(n)) for n in ("nr_check_scenarios.csv", "nr_check_calendar.csv",
+                                                "nr_check_transfer.csv"))
         self.baseline = read("hourly_baseline.csv")
         self.year_hours = sum(1 for r in self.baseline if r["case"] == self.normal)
         self.cap = {c: {state: one(self.curves, case=state, source_cap_mva=c)

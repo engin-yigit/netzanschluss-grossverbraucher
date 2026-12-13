@@ -6,7 +6,7 @@ import pandas as pd
 from .config import CONFIG
 from .baseline import SELECTED_BACKUP
 from .connection_options import REQUEST_MW, SOURCE_CAPS_MVA, curtailment_events, demand_factors
-from .engineering_review import RESULTS, Conditions, fresh_check
+from .scenario_analysis import RESULTS, Conditions, fresh_check
 from .reference_model import read_reference
 
 
@@ -134,9 +134,9 @@ def main():
                .groupby(["case", "source_cap_mva", "month"], as_index=False)
                .agg(hours=("unsafe", "size"), unsafe_hours=("unsafe", "sum"), planned_unserved_mwh=("reduction_mw", "sum"),
                     additional_cut_mwh=("additional_cut_mw", "sum")))
-    outputs = {"review_calendar_windows.csv": pd.DataFrame(plan_rows), "review_calendar_summary.csv": pd.DataFrame(summaries),
-               "review_calendar_months.csv": monthly, "review_calendar_events.csv": pd.concat(all_events, ignore_index=True),
-               "review_calendar_audit.csv": pd.DataFrame(audit), "review_calendar_hourly.csv.gz": ledger}
+    outputs = {"calendar_windows.csv": pd.DataFrame(plan_rows), "calendar_summary.csv": pd.DataFrame(summaries),
+               "calendar_months.csv": monthly, "calendar_events.csv": pd.concat(all_events, ignore_index=True),
+               "nr_check_calendar.csv": pd.DataFrame(audit), "calendar_hourly.csv.gz": ledger}
     for name, table in outputs.items():
         compression = {"method": "gzip", "mtime": 0} if name.endswith(".gz") else None
         table.to_csv(RESULTS / name, index=False, float_format="%.10g", compression=compression)

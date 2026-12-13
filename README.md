@@ -44,23 +44,23 @@ Wie hoch die Lastspitze des Betriebs ausfallen darf, hängt davon ab, welcher En
 | 6 MVA | 0,409 MW | 0,475 MW | 0,409 MW |
 | 8 MVA | 1,57 MW | 0,91 MW | 0,91 MW |
 
-Bei 6 MVA begrenzt die verfügbare Einspeiseleistung den Bezug in beiden Fällen. Bei 8 MVA ist im Normalbetrieb die Spannung an Knoten 96 maßgebend, während bei Ersatzversorgung die Leitung 59–60 ihre Stromgrenze erreicht. [Daten](results/tables/review_source_curve.csv)
+Bei 6 MVA begrenzt die verfügbare Einspeiseleistung den Bezug in beiden Fällen. Bei 8 MVA ist im Normalbetrieb die Spannung an Knoten 96 maßgebend, während bei Ersatzversorgung die Leitung 59–60 ihre Stromgrenze erreicht. [Daten](results/tables/peak_supply_curve.csv)
 
 ### Flexible und betreiberseitige Begrenzung
 
-Würde der Betrieb sein Normalprofil mit 1,57 MW Spitze nach dem Umschalten unverändert beibehalten, käme es in 110 Stunden des Referenzjahres zu Grenzverletzungen. Eine feste Bezugsgrenze von rund 0,91 MW verhindert diese Überschreitungen. [Daten](results/tables/delivery_transfer_option.csv)
+Würde der Betrieb sein Normalprofil mit 1,57 MW Spitze nach dem Umschalten unverändert beibehalten, käme es in 110 Stunden des Referenzjahres zu Grenzverletzungen. Eine feste Bezugsgrenze von rund 0,91 MW verhindert diese Überschreitungen. [Daten](results/tables/transfer_option.csv)
 
 ![Bezugsleistung und höchste Leitungsauslastung am kritischen Tag vor und nach dem Betreiberkommando](results/figures/kritischer_tag.png)
 
 *Die obere Grafik vergleicht den angefragten Bedarf mit dem Normalprofil. Die untere zeigt, wie die Begrenzung des Normalprofils die Leitungen entlastet.*
 
-Beim angefragten Profil mit **2,5 MW** Spitze bleiben trotz stündlicher Anpassung des Bezugs rund **556 MWh** ungedeckt, wenn die Ersatzversorgung bei 8 MVA das ganze Jahr über besteht. Die Leistung muss um bis zu 1,59 MW sinken, die längste zusammenhängende Begrenzung dauert 16 Stunden. Pro Ereignis fehlen höchstens 22,0 MWh. [Daten](results/tables/review_calendar_summary.csv)
+Beim angefragten Profil mit **2,5 MW** Spitze bleiben trotz stündlicher Anpassung des Bezugs rund **556 MWh** ungedeckt, wenn die Ersatzversorgung bei 8 MVA das ganze Jahr über besteht. Die Leistung muss um bis zu 1,59 MW sinken, die längste zusammenhängende Begrenzung dauert 16 Stunden. Pro Ereignis fehlen höchstens 22,0 MWh. [Daten](results/tables/calendar_summary.csv)
 
 ### Verstärkung
 
-Die [drei Parallelleitungen](results/tables/delivery_line_lengths.csv) entlasten die Abschnitte 52–53, 58–59 und 59–60. Bei 1,000 pu am Einspeisepunkt tritt im Normalbetrieb trotzdem in 173 Stunden Unterspannung auf. Die Spannungsschwelle für diese Variante liegt bei rund 1,0066 pu.
+Die [drei Parallelleitungen](results/tables/parallel_line_lengths.csv) entlasten die Abschnitte 52–53, 58–59 und 59–60. Bei 1,000 pu am Einspeisepunkt tritt im Normalbetrieb trotzdem in 173 Stunden Unterspannung auf. Die Spannungsschwelle für diese Variante liegt bei rund 1,0066 pu.
 
-Bei den oben angegebenen Sollwerten von 1,020 und 1,000 pu halten beide Schaltungen die Spannungs- und Stromgrenzen ein. Die benötigten 8,37 und 8,16 MVA umfassen jeweils auch die Bestandslasten. [Ergebnisse der Verstärkung](results/tables/review_reinforcement.csv)
+Bei den oben angegebenen Sollwerten von 1,020 und 1,000 pu halten beide Schaltungen die Spannungs- und Stromgrenzen ein. Die benötigten 8,37 und 8,16 MVA umfassen jeweils auch die Bestandslasten. [Ergebnisse der Verstärkung](results/tables/reinforcement_cases.csv)
 
 ## Validierung
 

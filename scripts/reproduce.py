@@ -9,7 +9,7 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ("baseline", "connection_options", "engineering_review", "operating_plan", "transfer_option")
+MODULES = ("baseline", "connection_options", "scenario_analysis", "operating_plan", "transfer_option")
 
 
 def main():

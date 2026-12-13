@@ -5,7 +5,7 @@ import pandas as pd
 
 from .baseline import SELECTED_BACKUP
 from .connection_options import SOURCE_CAPS_MVA, curtailment_events, demand_factors
-from .engineering_review import RESULTS, Conditions, fresh_check
+from .scenario_analysis import RESULTS, Conditions, fresh_check
 from .reference_model import read_reference
 
 
@@ -13,7 +13,7 @@ def main():
     data = read_reference()
     times = data.demand_mw.index
     shape = demand_factors(times)
-    curve = pd.read_csv(RESULTS / "review_source_curve.csv").set_index(["case", "source_cap_mva"])
+    curve = pd.read_csv(RESULTS / "peak_supply_curve.csv").set_index(["case", "source_cap_mva"])
     summary, ledger, audit = [], [], []
     normal, transfer = Conditions(None), Conditions(SELECTED_BACKUP)
     normal_model, transfer_model = normal.model(data), transfer.model(data)
@@ -52,14 +52,14 @@ def main():
                         "normal_unsafe_hours": int(normal_flow.unsafe(capacity).sum()),
                         "transfer_unsafe_hours": int(transfer_flow.unsafe(capacity).sum())})
         ledger.append(hourly)
-    upgraded = pd.read_csv(RESULTS / "review_reinforcement_lines.csv")
+    upgraded = pd.read_csv(RESULTS / "reinforcement_lines.csv")
     segments = set(upgraded.loc[upgraded.parallel_lines == "none", "line"])
     lengths = data.branches.assign(line=data.branches.f_bus.astype(str) + "–" + data.branches.t_bus.astype(str))
     lengths = lengths.loc[lengths.line.isin(segments), ["line", "length_km"]]
     if len(lengths) != len(segments):
         raise ValueError("The reinforcement results could not be joined to the archived line lengths")
-    files = {"delivery_transfer_option.csv": pd.DataFrame(summary), "delivery_transfer_audit.csv": pd.DataFrame(audit),
-             "delivery_transfer_hourly.csv.gz": pd.concat(ledger, ignore_index=True), "delivery_line_lengths.csv": lengths}
+    files = {"transfer_option.csv": pd.DataFrame(summary), "nr_check_transfer.csv": pd.DataFrame(audit),
+             "transfer_hourly.csv.gz": pd.concat(ledger, ignore_index=True), "parallel_line_lengths.csv": lengths}
     for filename, table in files.items():
         compression = {"method": "gzip", "mtime": 0} if filename.endswith(".gz") else None
         table.to_csv(RESULTS / filename, index=False, float_format="%.10g", compression=compression)

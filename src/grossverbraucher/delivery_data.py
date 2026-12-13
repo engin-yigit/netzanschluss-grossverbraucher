@@ -10,10 +10,10 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 INPUT_TABLES = (
-    "review_source_curve.csv", "delivery_transfer_option.csv", "review_calendar_summary.csv",
-    "delivery_line_lengths.csv", "review_reinforcement.csv", "review_reinforcement_lines.csv",
-    "published_comparison.csv", "review_fresh_solutions.csv", "review_calendar_audit.csv",
-    "delivery_transfer_audit.csv",
+    "peak_supply_curve.csv", "transfer_option.csv", "calendar_summary.csv",
+    "parallel_line_lengths.csv", "reinforcement_cases.csv", "reinforcement_lines.csv",
+    "published_comparison.csv", "nr_check_scenarios.csv", "nr_check_calendar.csv",
+    "nr_check_transfer.csv",
 )
 FIELDS = (
     "option", "operating_state", "critical_element", "critical_time_utc", "time_reference",
@@ -48,15 +48,15 @@ def decision_rows(tables, config):
     network, demand, sources = config["network"], config["demand"], config["sources"]
     backup = f"backup_{network['selected_backup']}"
     cap = str(decimal(sources["capacity_cases_mva"][-1]).normalize())
-    curves = rows(tables, "review_source_curve.csv")
+    curves = rows(tables, "peak_supply_curve.csv")
     normal = one(curves, case="normal", variant="reference", source_cap_mva=cap)
     restoration = one(curves, case=backup, variant="reference", source_cap_mva=cap)
-    command = one(rows(tables, "delivery_transfer_option.csv"), source_cap_mva=cap)
-    flex = one(rows(tables, "review_calendar_summary.csv"), case=backup,
+    command = one(rows(tables, "transfer_option.csv"), source_cap_mva=cap)
+    flex = one(rows(tables, "calendar_summary.csv"), case=backup,
                source_cap_mva=cap, plan="joint_hourly_reference")
-    lengths = rows(tables, "delivery_line_lengths.csv")
+    lengths = rows(tables, "parallel_line_lengths.csv")
     package = "|".join(row["line"] for row in lengths)
-    measures = rows(tables, "review_reinforcement.csv")
+    measures = rows(tables, "reinforcement_cases.csv")
     normal_v = str(decimal(sources["voltage_cases_pu"][-1]).normalize())
     backup_v = str(decimal(sources["reference_vm_pu"]).normalize())
     reinforced_normal = one(measures, case="normal", source_vm_pu=normal_v, parallel_lines=package)
@@ -76,7 +76,7 @@ def decision_rows(tables, config):
               request_peak_mw=str(demand["request_mw"]), common_profile_peak_mw=common,
               backup_ceiling_mw=restoration["firm_mw"],
               decision=f"Gemeinsame Profilspitze im Modell ohne Bezugsbegrenzung bei angenommenen {cap} MVA.",
-              sources="review_source_curve.csv"),
+              sources="peak_supply_curve.csv"),
         build(option="Betreiberkommando", operating_state="Normalbetrieb; Begrenzung im ausgewählten Ersatzversorgungsfall",
               critical_element=restoration["limit"], critical_time_utc=restoration["critical_utc"],
               time_reference="Kritische Stunde der Ersatzgrenze", assumed_supply_mva=cap,
@@ -84,13 +84,13 @@ def decision_rows(tables, config):
               normal_profile_peak_mw=command["normal_firm_peak_mw"],
               backup_ceiling_mw=command["transfer_allowable_ceiling_mw"], max_reduction_mw=command["max_reduction_mw"],
               decision="Im Modell wirkt die Begrenzung vor Wiederzuschaltung. Der MW-Wert ist die maximale Reduzierung des Normalprofils.",
-              sources="delivery_transfer_option.csv;review_source_curve.csv"),
+              sources="transfer_option.csv;peak_supply_curve.csv"),
         build(option="Flexibler Bezug", operating_state="Normalbetrieb und ausgewählter Ersatzversorgungsfall",
               assumed_supply_mva=cap, normal_source_voltage_pu=normal["source_vm_pu"],
               backup_source_voltage_pu=restoration["source_vm_pu"],
               request_peak_mw=str(demand["request_mw"]), unserved_energy_mwh=fixed(flex["unserved_mwh"], 2),
               decision="Technische stündliche Referenz; nicht gedeckte Energie bei ganzjährig angenommenem Ersatzfall, kein realer Jahresausfall.",
-              sources="review_calendar_summary.csv"),
+              sources="calendar_summary.csv"),
         build(option="Netzverstärkung", operating_state="Normalbetrieb und ausgewählter Ersatzversorgungsfall",
               critical_element=package, critical_time_utc=reinforced_normal["source_peak_utc"],
               time_reference="Spitze der benötigten Einspeiseleistung im Normalbetrieb",
@@ -101,7 +101,7 @@ def decision_rows(tables, config):
               required_backup_supply_mva=fixed(reinforced_backup["required_source_mva"], 2, ROUND_CEILING),
               decision=f"Modellvariante mit Parallelleitungen und Sammelschienenspannung von "
                        f"{normal_v} pu im Normalbetrieb und {backup_v} pu im Ersatzfall.",
-              sources="delivery_line_lengths.csv;review_reinforcement.csv"),
+              sources="parallel_line_lengths.csv;reinforcement_cases.csv"),
     ]
 
 
@@ -115,15 +115,15 @@ def validation_data(tables, config_path, manifest_path, created=None):
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     backup = f"backup_{config['network']['selected_backup']}"
     cap = str(decimal(config["sources"]["capacity_cases_mva"][-1]).normalize())
-    curve = one(rows(tables, "review_source_curve.csv"), case=backup, variant="reference", source_cap_mva=cap)
+    curve = one(rows(tables, "peak_supply_curve.csv"), case=backup, variant="reference", source_cap_mva=cap)
     limit = curve["internal_limit"]
     if not limit.startswith("line:"):
         raise ValueError("The published hand calculation requires a line limit")
-    line = one(rows(tables, "review_reinforcement_lines.csv"), parallel_lines="none", line=limit.split(":", 1)[1])
+    line = one(rows(tables, "reinforcement_lines.csv"), parallel_lines="none", line=limit.split(":", 1)[1])
     published = one(rows(tables, "published_comparison.csv"))
     current, rating = decimal(line["peak_amp"]), decimal(line["rating_amp"])
     supply, demand = decimal(published["source_p_mw"]), decimal(published["demand_mw"])
-    fresh_sources = ("review_fresh_solutions.csv", "review_calendar_audit.csv", "delivery_transfer_audit.csv")
+    fresh_sources = ("nr_check_scenarios.csv", "nr_check_calendar.csv", "nr_check_transfer.csv")
     return {
         "meta": {
             "created": created or date.today().isoformat(),
@@ -142,7 +142,7 @@ def validation_data(tables, config_path, manifest_path, created=None):
             "line_loading": {"line": line["line"], "current_a": float(current), "rating_a": float(rating),
                              "calculated_percent": float(current / rating * 100),
                              "reported_percent": float(line["peak_loading_pct"]),
-                             "source": "review_reinforcement_lines.csv"},
+                             "source": "reinforcement_lines.csv"},
             "active_power_balance": {"source_mw": float(supply), "demand_mw": float(demand),
                                      "calculated_loss_mw": float(supply - demand),
                                      "reported_loss_mw": float(published["loss_mw"]),

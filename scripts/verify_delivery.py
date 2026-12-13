@@ -15,18 +15,18 @@ sys.path.insert(0, str(ROOT / "src"))
 from grossverbraucher.config import CONFIG
 from grossverbraucher.connection_options import OperatingCase, demand_factors
 from grossverbraucher.reference_model import read_reference
-from grossverbraucher.engineering_review import Conditions
+from grossverbraucher.scenario_analysis import Conditions
 from grossverbraucher.delivery_data import verify_files
 
 
 EXPECTED_FILES = (
     "connection_base_stress.csv", "connection_events.csv", "connection_hourly.csv.gz",
-    "connection_summary.csv", "delivery_line_lengths.csv", "delivery_transfer_audit.csv",
-    "delivery_transfer_hourly.csv.gz", "delivery_transfer_option.csv", "hourly_baseline.csv",
-    "published_comparison.csv", "review_calendar_audit.csv", "review_calendar_events.csv",
-    "review_calendar_hourly.csv.gz", "review_calendar_months.csv", "review_calendar_summary.csv",
-    "review_calendar_windows.csv", "review_fresh_solutions.csv", "review_reinforcement.csv",
-    "review_reinforcement_lines.csv", "review_sensitivity.csv", "review_source_curve.csv",
+    "connection_summary.csv", "parallel_line_lengths.csv", "nr_check_transfer.csv",
+    "transfer_hourly.csv.gz", "transfer_option.csv", "hourly_baseline.csv",
+    "published_comparison.csv", "nr_check_calendar.csv", "calendar_events.csv",
+    "calendar_hourly.csv.gz", "calendar_months.csv", "calendar_summary.csv",
+    "calendar_windows.csv", "nr_check_scenarios.csv", "reinforcement_cases.csv",
+    "reinforcement_lines.csv", "peak_sensitivity.csv", "peak_supply_curve.csv",
     "source_sensitivity.csv",
 )
 
@@ -66,8 +66,8 @@ def verify(tables):
         raise FileNotFoundError(f"Missing result tables: {missing}")
     data = read_reference()
     profile = demand_factors(data.demand_mw.index)
-    curve = pd.read_csv(tables / "review_source_curve.csv").set_index(["case", "source_cap_mva"])
-    transfer = pd.read_csv(tables / "delivery_transfer_option.csv").set_index("source_cap_mva")
+    curve = pd.read_csv(tables / "peak_supply_curve.csv").set_index(["case", "source_cap_mva"])
+    transfer = pd.read_csv(tables / "transfer_option.csv").set_index("source_cap_mva")
     caps = CONFIG["sources"]["capacity_cases_mva"]
     states = ((None, "normal"), (CONFIG["network"]["selected_backup"], f"backup_{CONFIG['network']['selected_backup']}"))
     for backup, state in states:
@@ -102,14 +102,14 @@ def verify(tables):
     print(f"Verified maximum operator reduction {reduction.max():.3f} MW and "
           f"{int(no_command.unsafe(selected_cap).sum())} uncontrolled hours")
 
-    lengths = pd.read_csv(tables / "delivery_line_lengths.csv")
+    lengths = pd.read_csv(tables / "parallel_line_lengths.csv")
     edges = data.branches.assign(line=data.branches.f_bus.astype(str) + "–" + data.branches.t_bus.astype(str))
     archived = edges.set_index("line").loc[lengths.line, "length_km"].to_numpy()
     if not np.allclose(archived, lengths.length_km, rtol=0, atol=1e-9):
         raise ValueError("Reinforcement lengths disagree with the archive")
     print(f"Verified reinforcement length {sum(archived):.3f} km")
     package = "|".join(lengths.line)
-    reinforcement = pd.read_csv(tables / "review_reinforcement.csv")
+    reinforcement = pd.read_csv(tables / "reinforcement_cases.csv")
     for backup, state in states:
         settings_rows = reinforcement[(reinforcement.case == state) & (reinforcement.parallel_lines == package)
                                       & (reinforcement.grid_violation_hours == 0)]

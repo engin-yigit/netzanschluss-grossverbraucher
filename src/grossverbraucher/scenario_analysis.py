@@ -206,9 +206,9 @@ def main():
     audit = []
     curves, sensitivities = sensitivity(data, profile, audit)
     trials, lines = reinforcement(data, profile, audit)
-    outputs = {"review_source_curve.csv": curves, "review_sensitivity.csv": sensitivities,
-               "review_reinforcement.csv": trials, "review_reinforcement_lines.csv": lines,
-               "review_fresh_solutions.csv": pd.DataFrame(audit)}
+    outputs = {"peak_supply_curve.csv": curves, "peak_sensitivity.csv": sensitivities,
+               "reinforcement_cases.csv": trials, "reinforcement_lines.csv": lines,
+               "nr_check_scenarios.csv": pd.DataFrame(audit)}
     for filename, table in outputs.items():
         table.to_csv(RESULTS / filename, index=False, float_format="%.10g")
 
