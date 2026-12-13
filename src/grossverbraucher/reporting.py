@@ -274,6 +274,8 @@ def options(s, b):
     normal, backup = s.package_n, s.package_b
     supply = german(s.cap_high)
     peak = german(s.demand["request_mw"], 1)
+    lines = [r["line"] for r in s.lengths]
+    sections = f"{', '.join(lines[:-1])} und {lines[-1]}" if len(lines) > 1 else ", ".join(lines)
     rows = [
         ("Fester Bezug",
          f"Bei {supply} MVA und {german(s.sources['reference_vm_pu'], 3)} pu kann der Betrieb in beiden "
@@ -288,7 +290,7 @@ def options(s, b):
          f"{german(s.joint['unserved_mwh'])} MWh ungedeckt, wenn die Ersatzversorgung für jede "
          "Stunde des Referenzjahres angesetzt wird."),
         ("Netzverstärkung",
-         f"Für {peak} MW in beiden Fällen werden die Abschnitte {', '.join(r['line'] for r in s.lengths)} "
+         f"Für {peak} MW in beiden Fällen werden die Abschnitte {sections} "
          f"durch rund {german(s.total_length)} km Parallelleitungen verstärkt. Der aktive Einspeisepunkt "
          f"muss im Normalbetrieb {ceil_mva(normal['required_source_mva'])} MVA bei "
          f"{german(normal['source_vm_pu'], 3)} pu und im Ersatzfall "
@@ -351,7 +353,7 @@ def make_summary(s, b):
         "aus demselben Referenzjahr führt in einzelnen Stunden zu Überlastungen, wenn der betrachtete Monat "
         "bei der Planung fehlt. Ein zweites Jahr steht für den Vergleich nicht zur Verfügung.")
     b.p("Die tatsächlich fehlende Energie hängt von Zeitpunkt, Dauer und Häufigkeit der Störungen sowie "
-        "der Umschaltzeit ab. Für einen konkreten Anschluss sind außerdem die verfügbare Leistung, "
+        "von der Umschaltzeit ab. Für einen konkreten Anschluss sind außerdem die verfügbare Leistung, "
         "die Spannungsregelung, die Trafodaten und die Mindestleistung des Prozesses zu klären.")
     b.p("Validierung", "heading")
     b.p("Das Modell bildet die veröffentlichte Lastflusslösung von CINELDI nach. "
@@ -424,7 +426,7 @@ def make_report(s, b):
         "Tageszeit zusammen. Um die Übertragbarkeit zu untersuchen, wird der Plan jeweils ohne einen "
         "Monat erstellt und anschließend auf diesen Monat angewendet.")
     b.p("Begrenzung durch den Netzbetreiber", "heading")
-    b.p("Im Normalbetrieb nutzt die Anlage das dort zulässige Lastprofil. Erst beim Wechsel auf "
+    b.p("Im Normalbetrieb nutzt der Betrieb das dort zulässige Lastprofil. Erst beim Wechsel auf "
         "Ersatzversorgung greift eine feste Bezugsgrenze, die vor der Wiederzuschaltung wirksam sein muss.")
     b.p("Berechnungsverfahren", "heading")
     b.p("Die stündliche Anschlussrechnung verwendet das Newton-Raphson-Verfahren in pandapower. "
@@ -497,8 +499,8 @@ def make_report(s, b):
     b.p(f"Bei {ref} pu tritt im Normalbetrieb trotz der Parallelleitungen in "
         f"{reference_package['voltage_violation_hours']} Stunden Unterspannung auf. "
         f"Für diese Variante liegt die Spannungsschwelle am Einspeisepunkt bei rund "
-        f"{german(s.package_n['normal_package_voltage_threshold_pu'], 4)} pu. Die Tabelle zeigt die "
-        "untersuchten Sollwerte und die jeweils benötigte Scheinleistung einschließlich der Bestandslasten.")
+        f"{german(s.package_n['normal_package_voltage_threshold_pu'], 4)} pu. Tabelle {b.table_no} nennt die "
+        "gewählten Sollwerte und die jeweils benötigte Scheinleistung einschließlich der Bestandslasten.")
     b.page()
 
     b.p("7  Grenzen und fehlende Informationen", "chapter")
@@ -534,13 +536,14 @@ def make_report(s, b):
               f"{joint_peak('existing_q_high')} MW"]], [.41, .31, .28])
     b.p(f"Bei {german(high_v['source_vm_pu'], 3)} pu steigt die Lastspitze allein im Normalbetrieb von "
         f"{normal_peak} MW auf {power(high_v['firm_mw'])} MW. Dann begrenzt die verfügbare "
-        "Einspeiseleistung den Bezug. Für beide Schaltungen zusammen gilt der niedrigere Wert in der Tabelle.")
+        f"Einspeiseleistung den Bezug. Tabelle {b.table_no} nennt dagegen jeweils die Lastspitze, "
+        "die in beiden Schaltungen möglich ist.")
     b.p("Welche Angaben für den Standort fehlen", "heading")
     b.p("Für die Anschlussentscheidung braucht der Netzbetreiber Messwerte zu Spannung und Last, "
         "Daten zu Transformator und Stufenschalter, thermische Leitungsgrenzen sowie die verfügbare "
         "Dauer- und Ersatzleistung. Der Betrieb muss seine Mindestleistung, seine Reaktionszeit und die Kommunikation mit dem Netzbetreiber klären.")
     b.p("Der Kalenderplan beruht auf einem einzigen Jahr. Wie viel Energie bei realen Störungen fehlt, "
-        "hängt von deren Zeitpunkt, Dauer und Häufigkeit sowie der Unterbrechung beim Umschalten ab.")
+        "hängt von deren Zeitpunkt, Dauer und Häufigkeit sowie von der Unterbrechung beim&nbsp;Umschalten&nbsp;ab.")
     b.page()
 
     b.p("8  Quellen", "chapter")
