@@ -74,7 +74,6 @@ python3.11 -m venv .venv
 .venv/bin/python -m pip install -r requirements-docs.txt
 .venv/bin/python scripts/download_data.py
 .venv/bin/python scripts/reproduce.py
-.venv/bin/python scripts/write_delivery_data.py
 .venv/bin/python scripts/plot_results.py
 .venv/bin/python scripts/write_summary.py
 .venv/bin/python scripts/write_report.py
@@ -82,7 +81,11 @@ python3.11 -m venv .venv
 PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Die vollständige Rechnung dauerte in einem sauberen lokalen Python-3.11-Umfeld rund 11 Minuten; `reproduce.py` erzeugt die 22 Tabellen zunächst isoliert und ergänzt danach die abgeleiteten Dateien mit `write_delivery_data.py`. Das Skript kann auch ohne erneute Lastflussrechnung aus bestehenden Tabellen [decision_table.csv](results/tables/decision_table.csv) und [validation.json](results/data/validation.json) erzeugen. Mit `--output-dir` kann ein anderes Tabellenziel gewählt werden. Die schnelle Prüfung dauerte dort rund 9 Sekunden und bestätigt unter anderem 0,409 / 0,475 / 0,911 / 1,573 MW sowie 0,662 MW. Die Grafiken wurden im Python-3.11-pip-Umfeld erzeugt; andere Matplotlib-/FreeType-Builds können bei unveränderten Zahlen zu Pixelabweichungen führen.
+Die vollständige Rechnung dauerte in einer frischen lokalen Python-3.11-Umgebung rund 11 Minuten. `reproduce.py` erzeugt die 22 Tabellen zunächst in einem temporären Verzeichnis und ruft anschließend automatisch `write_delivery_data.py` auf. Mit `--output-dir` lässt sich das Zielverzeichnis der Tabellen ändern.
+
+Wer nur [decision_table.csv](results/tables/decision_table.csv) und [validation.json](results/data/validation.json) aus vorhandenen Tabellen neu erzeugen möchte, kann `.venv/bin/python scripts/write_delivery_data.py` separat ausführen. Eine erneute Lastflussrechnung ist dafür nicht nötig.
+
+Die schnelle Prüfung dauerte rund 9 Sekunden und bestätigt unter anderem 0,409 / 0,475 / 0,911 / 1,573 MW sowie 0,662 MW. Die Grafiken wurden im Python-3.11-pip-Umfeld erzeugt. Andere Matplotlib-/FreeType-Builds können bei unveränderten Zahlen zu Pixelabweichungen führen.
 
 ## Projektstruktur
 
