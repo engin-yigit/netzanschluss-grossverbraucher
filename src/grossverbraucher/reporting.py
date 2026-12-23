@@ -311,9 +311,9 @@ def finding(s, b):
 
 def critical_day(s, b):
     b.figure("kritischer_tag.png", 99.4,
-             f"Ersatzversorgung bei {german(s.cap_high)} MVA am kritischen Tag. Oben sind der angefragte "
-             "Bedarf und das Normalprofil mit den jeweiligen Begrenzungen dargestellt. Unten ist zu sehen, "
-             "wie das Betreiberkommando die Leitungen entlastet.")
+             f"Ersatzversorgung bei {german(s.cap_high)} MVA am kritischen Tag. Oben stehen der angefragte "
+             "Bedarf und das Normalprofil mit ihren Begrenzungen. Unten ist zu sehen, wie die "
+             "Anweisung des Netzbetreibers die Leitungen entlastet.")
 
 
 def make_summary(s, b):
@@ -322,21 +322,21 @@ def make_summary(s, b):
     b.p("Wie viel Leistung bleibt nach dem Umschalten verfügbar?", "heading")
     finding(s, b)
     b.p("Netz und Betriebszustände", "heading")
-    b.p("Bei der Umschaltung auf Ersatzversorgung ändert sich der Weg, über den die Leistung "
-        "zum Betrieb gelangt. Welcher Engpass den Bezug begrenzt, hängt daher von der Schaltung ab.")
+    b.p("Nach der Umschaltung auf Ersatzversorgung wird der Betrieb über andere Leitungen gespeist. "
+        "Deshalb begrenzt je nach Schaltung ein anderer Engpass den Bezug.")
     inputs(s, b)
     b.figure("netzschema.png", 50, "Die grünen Linien kennzeichnen die drei Abschnitte, "
              "für die jeweils eine Parallelleitung untersucht wurde.")
     b.page()
 
     b.p("Entscheidung im Überblick", "chapter")
-    b.p(f"Für jede Schaltung wurden dieselben {german(s.year_hours)} Stunden untersucht. Soll das "
-        "Lastprofil auch nach dem Umschalten unverändert bleiben, ist der niedrigere Spitzenwert maßgebend.")
+    b.p(f"Für jede Schaltung wurden dieselben {german(s.year_hours)} Stunden untersucht. Soll der "
+        "Betrieb sein Lastprofil nach dem Umschalten beibehalten können, zählt der niedrigere Spitzenwert.")
     firm_table(s, b)
-    b.p(f"Bei {german(s.cap_low)} MVA setzt die verfügbare Einspeiseleistung im Normalbetrieb die engere "
-        f"Grenze. Bei {german(s.cap_high)} MVA bestimmt dagegen der Strom auf Leitung {s.line['line']} "
-        "im Ersatzfall, wie viel Leistung in beiden Schaltungen verfügbar ist.")
-    b.p("Welche Maßnahmen kommen infrage?", "heading")
+    b.p(f"Bei {german(s.cap_low)} MVA begrenzt die verfügbare Einspeiseleistung den Bezug, im Normalbetrieb "
+        f"noch stärker als im Ersatzfall. Bei {german(s.cap_high)} MVA ist der Strom auf Leitung "
+        f"{s.line['line']} im Ersatzfall der Engpass.")
+    b.p("Mögliche Maßnahmen", "heading")
     options(s, b)
     b.p(f"Bei {german(s.cap_high)} MVA würde das Normalprofil ohne Eingriff im Ersatzfall in "
         f"{s.command['transfer_unsafe_hours_without_command']} Stunden einen Grenzwert verletzen. "
@@ -345,16 +345,16 @@ def make_summary(s, b):
 
     b.p("Begrenzung am kritischen Tag", "chapter")
     b.p(f"Die stündliche Begrenzung geht vom angefragten Bedarf mit {german(s.demand['request_mw'], 1)} MW "
-        f"Spitze aus. Das Betreiberkommando bezieht sich dagegen auf das kleinere Normalprofil "
+        f"Spitze aus. Die Anweisung des Netzbetreibers bezieht sich dagegen auf das kleinere Normalprofil "
         f"mit {s.firm(s.cap_high, s.normal)} MW Spitze.")
     critical_day(s, b)
     b.p("Grenzen", "heading")
-    b.p("Die stündliche Begrenzung setzt voraus, dass die Lasten bekannt sind. Ein fester Kalenderplan "
-        "aus demselben Referenzjahr führt in einzelnen Stunden zu Überlastungen, wenn der betrachtete Monat "
-        "bei der Planung fehlt. Ein zweites Jahr steht für den Vergleich nicht zur Verfügung.")
-    b.p("Die tatsächlich fehlende Energie hängt von Zeitpunkt, Dauer und Häufigkeit der Störungen sowie "
-        "von der Umschaltzeit ab. Für einen konkreten Anschluss sind außerdem die verfügbare Leistung, "
-        "die Spannungsregelung, die Trafodaten und die Mindestleistung des Prozesses zu klären.")
+    b.p("Die stündliche Begrenzung funktioniert nur, wenn die Lasten bekannt sind. Der feste Kalenderplan "
+        "wurde zur Probe jeweils ohne einen Monat erstellt und dann auf diesen Monat angewendet. Dabei kam es "
+        "in einzelnen Stunden zu Überlastungen. Ein zweites Jahr stand für den Vergleich nicht zur Verfügung.")
+    b.p("Wie viel Energie tatsächlich fehlt, hängt von Zeitpunkt, Dauer und Häufigkeit der Störungen und "
+        "von der Umschaltzeit ab. Für einen konkreten Anschluss müssten außerdem die verfügbare Leistung, "
+        "die Spannungsregelung, die Trafodaten und die Mindestleistung des Prozesses geklärt werden.")
     b.p("Validierung", "heading")
     b.p("Das Modell bildet die veröffentlichte Lastflusslösung von CINELDI nach. "
         f"Für ausgewählte Betriebspunkte bestätigten {german(s.fresh)} Nachrechnungen mit Newton-Raphson "
@@ -375,7 +375,7 @@ def make_report(s, b):
         f"einen Anschluss für bis zu {peak} MW. Wie viel davon kann er auch dann beziehen, "
         "wenn die reguläre Einspeisung ausfällt?")
     finding(s, b)
-    b.p("Warum die Ersatzversorgung entscheidend ist", "heading")
+    b.p("Normalbetrieb und Ersatzversorgung", "heading")
     b.p(f"Im Normalbetrieb speist Knoten {n['main_bus']} das Netz. Fällt die Leitung "
         f"{n['main_line'][0]}–{n['main_line'][1]} aus, übernimmt Knoten {n['selected_backup']} nach der "
         "Umschaltung die Versorgung. Dadurch ändern sich die Ströme auf den einzelnen Leitungen und "
@@ -386,9 +386,9 @@ def make_report(s, b):
     b.p("Entscheidungskriterien", "heading")
     b.p("Die Studie vergleicht den festen Anschluss mit einer stündlichen Begrenzung, einem Kalenderplan, "
         "einem Eingriff des Netzbetreibers und einer Verstärkung von drei Leitungsabschnitten.")
-    b.p("Neben der verfügbaren Scheinleistung am Einspeisepunkt sind die Knotenspannungen und die "
-        "Leitungsströme maßgebend. Für den Betrieb zählt außerdem, wie stark und wie lange er den Bezug "
-        "senken muss und wie viel Energie ihm dabei fehlt.")
+    b.p("Geprüft werden die Scheinleistung am Einspeisepunkt, die Knotenspannungen und die Leitungsströme. "
+        "Für den Betrieb ist außerdem wichtig, wie stark und wie lange er den Bezug senken muss und wie viel "
+        "Energie ihm dabei fehlt.")
     b.page()
 
     b.p("2  Netz, Daten und Annahmen", "chapter")
@@ -409,22 +409,22 @@ def make_report(s, b):
     b.p("3  Methodik", "chapter")
     b.p(f"Beiden Schaltungen liegen dieselben {german(s.year_hours)} Stunden des Referenzjahres "
         "zugrunde. Die bestehenden Verbraucher folgen den zugeordneten Wirk- und Blindleistungsprofilen. "
-        "Beim neuen Betrieb bestimmt der angenommene Leistungsfaktor den Blindleistungsbedarf.")
+        "Der Blindleistungsbedarf des neuen Betriebs ergibt sich aus dem angenommenen Leistungsfaktor.")
     b.p("Für jede Stunde wird geprüft, ob der Lastfluss konvergiert, alle Lasten versorgt "
         "werden und die Leistungsbilanz aufgeht.")
     b.p("Anschluss ohne Bezugsbegrenzung", "heading")
     b.p("Zunächst wird geprüft, ob das Netz die Bestandslasten ohne Grenzverletzung versorgen kann. "
         "Anschließend wird die Spitze des neuen Profils bei unveränderter Form so weit erhöht, "
         "wie es Spannung, Leitungsstrom und Einspeiseleistung in allen Stunden zulassen.")
-    b.p("Die kleinere der beiden Profilspitzen bestimmt, welche Leistung dem Betrieb in beiden "
-        "Schaltungen ohne Eingriff zur Verfügung steht.")
+    b.p("Die kleinere der beiden Profilspitzen steht dem Betrieb in jeder der beiden Schaltungen "
+        "ohne Eingriff zur Verfügung.")
     b.p("Stündliche Begrenzung und Kalenderplan", "heading")
-    b.p("Für die stündliche Begrenzung muss die Last im jeweiligen Intervall bekannt sein. "
-        "Würde der angefragte Bezug eine Grenze verletzen, sucht das Verfahren schrittweise nach dem "
-        "höchsten zulässigen Wert, indem es das Intervall zwischen zulässigem und unzulässigem Bezug halbiert.")
+    b.p("Die stündliche Begrenzung setzt voraus, dass die Last in der jeweiligen Stunde bekannt ist. "
+        "Würde der angefragte Bezug eine Grenze verletzen, wird der höchste zulässige Wert durch "
+        "Intervallhalbierung gesucht.")
     b.p("Der Kalenderplan fasst die stündlichen Grenzen beider Schaltungen nach Jahreszeit und "
-        "Tageszeit zusammen. Um die Übertragbarkeit zu untersuchen, wird der Plan jeweils ohne einen "
-        "Monat erstellt und anschließend auf diesen Monat angewendet.")
+        "Tageszeit zusammen. Ob ein solcher Plan auch für andere Zeiträume taugt, zeigt eine Probe: "
+        "Er wird jeweils ohne einen Monat erstellt und anschließend auf diesen Monat angewendet.")
     b.p("Begrenzung durch den Netzbetreiber", "heading")
     b.p("Im Normalbetrieb nutzt der Betrieb das dort zulässige Lastprofil. Erst beim Wechsel auf "
         "Ersatzversorgung greift eine feste Bezugsgrenze, die vor der Wiederzuschaltung wirksam sein muss.")
@@ -469,48 +469,49 @@ def make_report(s, b):
     normal_limit = power(s.cap[s.cap_high][s.normal]["source_plateau_mva"])
     backup_limit = power(s.cap[s.cap_high][s.backup]["source_plateau_mva"])
     b.p(f"Bei {low} MVA begrenzt die verfügbare Einspeiseleistung den Bezug in beiden Schaltungen. "
-        f"Oberhalb von rund {normal_limit} MVA entscheidet im Normalbetrieb die niedrigste "
-        f"Knotenspannung. Im Ersatzfall setzt bereits oberhalb von rund {backup_limit} MVA der Strom "
-        f"auf Leitung {s.line['line']} die Grenze.")
-    b.p("Wie sich die Begrenzung auf den Tagesverlauf auswirkt", "heading")
+        f"Oberhalb von rund {normal_limit} MVA ist im Normalbetrieb die niedrigste Knotenspannung "
+        f"maßgebend. Im Ersatzfall begrenzt schon oberhalb von rund {backup_limit} MVA der Strom "
+        f"auf Leitung {s.line['line']} den Bezug.")
+    b.p("Tagesverlauf mit Begrenzung", "heading")
     b.p(f"Die stündliche Begrenzung geht vom Bedarf mit {peak} MW Spitze aus. "
-        f"Für das Betreiberkommando ist das im Normalbetrieb zulässige Profil mit {normal_peak} MW maßgebend.")
+        f"Die Anweisung des Netzbetreibers setzt beim Profil an, das im Normalbetrieb zulässig ist "
+        f"({normal_peak} MW Spitze).")
     critical_day(s, b)
     b.p(f"Bei {high} MVA würde das Normalprofil im Ersatzfall in "
         f"{s.command['transfer_unsafe_hours_without_command']} Stunden einen Grenzwert verletzen. "
-        f"Mit dem Betreiberkommando sinkt der Bezug um bis zu {power(s.max_reduction)} MW, "
-        "sodass die Grenzwerte in allen Stunden eingehalten werden.")
+        f"Senkt der Betrieb den Bezug auf Anweisung des Netzbetreibers um bis zu {power(s.max_reduction)} MW, "
+        "werden die Grenzwerte in allen Stunden eingehalten.")
     b.page()
 
     b.p("6  Optionen und Entscheidung", "chapter")
     options(s, b)
-    b.p("Stündliche Begrenzung oder fester Kalender?", "heading")
+    b.p("Stündliche Begrenzung und Kalenderplan im Vergleich", "heading")
     b.p(f"Bei {high} MVA und ganzjähriger Ersatzversorgung sinkt der Bezug gegenüber dem angefragten "
         f"Profil mit {peak} MW Spitze um bis zu {power(s.joint['max_reduction_mw'])} MW. "
-        f"Die längste zusammenhängende Reduzierung dauert {s.joint['longest_event_h']} Stunden, "
-        f"der größte Energiefehlbetrag je Ereignis beträgt {german(s.joint['max_event_mwh'], 1)} MWh.")
+        f"Die längste Reduzierung dauert {s.joint['longest_event_h']} Stunden am Stück. "
+        f"Bei einem einzelnen Ereignis fehlen höchstens {german(s.joint['max_event_mwh'], 1)} MWh.")
     b.p(f"Mit einem festen Kalenderplan bleiben im Referenzjahr in beiden Schaltungen jeweils "
         f"{german(s.fitted['unserved_mwh'])} MWh ungedeckt. Wird jeweils ein Monat "
         "bei der Planung ausgelassen, überschreitet der Leitungsstrom im Ersatzfall in insgesamt "
         f"{s.holdout['unsafe_hours']} Stunden den Grenzwert.")
     reference_v = str(Decimal(str(s.sources["reference_vm_pu"])).normalize())
     reference_package = one(s.reinforcement, case=s.normal, source_vm_pu=reference_v, parallel_lines=s.package)
-    b.p("Warum die Parallelleitungen allein nicht ausreichen", "heading")
+    b.p("Spannung am Einspeisepunkt bei verstärktem Netz", "heading")
     b.p(f"Bei {ref} pu tritt im Normalbetrieb trotz der Parallelleitungen in "
         f"{reference_package['voltage_violation_hours']} Stunden Unterspannung auf. "
-        f"Für diese Variante liegt die Spannungsschwelle am Einspeisepunkt bei rund "
-        f"{german(s.package_n['normal_package_voltage_threshold_pu'], 4)} pu. Tabelle {b.table_no} nennt die "
+        f"Erst ab rund {german(s.package_n['normal_package_voltage_threshold_pu'], 4)} pu am Einspeisepunkt "
+        f"tritt sie nicht mehr auf. Tabelle {b.table_no} nennt die "
         "gewählten Sollwerte und die jeweils benötigte Scheinleistung einschließlich der Bestandslasten.")
     b.page()
 
     b.p("7  Grenzen und fehlende Informationen", "chapter")
     b.p("Die Studie betrachtet den stationären Zustand nach Ausfall einer einzelnen Leitung. "
         "Weitere Ausfälle, der dynamische Umschaltvorgang und das Verhalten der Schutzeinrichtungen "
-        "sind nicht Gegenstand der Rechnung.")
-    b.p("Wie viel Reserve hat das bestehende Netz?", "heading")
-    b.p("Der Referenzdatensatz gibt weder die verfügbare Scheinleistung an den Einspeisepunkten "
-        "noch die Bemessungsleistung des Eingangstransformators vor. Deshalb variiert die Studie "
-        "die verfügbare Leistung und die Spannung am Einspeisepunkt.")
+        "wurden nicht untersucht.")
+    b.p("Reserve im bestehenden Netz", "heading")
+    b.p("Der Referenzdatensatz nennt weder die verfügbare Scheinleistung an den Einspeisepunkten "
+        "noch die Bemessungsleistung des Eingangstransformators. Deshalb werden die verfügbare Leistung "
+        "und die Spannung am Einspeisepunkt in der Studie variiert.")
     b.p(f"Bei {german(s.sources['stress_capacity_mva'])} MVA überschreitet schon die Bestandslast die "
         f"Einspeisegrenze im Normalbetrieb in {s.under5_n['base_violation_hours']} Stunden und bei "
         f"Ersatzversorgung in {s.under5_b['base_violation_hours']} Stunden. Bei "
@@ -538,7 +539,7 @@ def make_report(s, b):
         f"{normal_peak} MW auf {power(high_v['firm_mw'])} MW. Dann begrenzt die verfügbare "
         f"Einspeiseleistung den Bezug. Tabelle {b.table_no} nennt dagegen jeweils die Lastspitze, "
         "die in beiden Schaltungen möglich ist.")
-    b.p("Welche Angaben für den Standort fehlen", "heading")
+    b.p("Fehlende Angaben zum Standort", "heading")
     b.p("Für die Anschlussentscheidung braucht der Netzbetreiber Messwerte zu Spannung und Last, "
         "Daten zu Transformator und Stufenschalter, thermische Leitungsgrenzen sowie die verfügbare "
         "Dauer- und Ersatzleistung. Der Betrieb muss seine Mindestleistung, seine Reaktionszeit und die Kommunikation mit dem Netzbetreiber klären.")
@@ -565,9 +566,9 @@ def make_report(s, b):
     b.p("Flexible Netzanschlüsse", "heading")
     b.p('<link href="https://www.netze-bw.de/netzanschluss/flexible-netzanschlussvereinbarung" '
         'color="#17687b">Netze BW</link> erläutert, wie sich der Leistungsbezug in einer flexiblen '
-        'Netzanschlussvereinbarung regeln lässt. Die Bezugsgrenzen dieser Studie ergeben sich aus dem '
-        'Modell und übernehmen keine Vertragsbedingungen des Netzbetreibers.')
+        'Netzanschlussvereinbarung regeln lässt. Die Bezugsgrenzen dieser Studie stammen aus dem '
+        'Modell und nicht aus Vertragsbedingungen des Netzbetreibers.')
     b.p("Ergebnisse und Berechnungsgrundlagen", "heading")
     b.p("Die Ergebnistabellen im Projekt enthalten die Lastflüsse des Bestands, die Bezugsgrenzen, "
-        "die Sensitivitäten und die Nachrechnungen. Die Stundenwerte für den flexiblen Bezug und das "
-        "Betreiberkommando bilden die Grundlage für den Vergleich am kritischen Tag in Kapitel 5.")
+        "die Sensitivitäten und die Nachrechnungen. Der Vergleich am kritischen Tag in Kapitel 5 beruht auf "
+        "den Stundenwerten für den flexiblen Bezug und für die Begrenzung durch den Netzbetreiber.")

@@ -162,7 +162,7 @@ def critical_day(tables, output):
         upper.stairs(dispatch.normal_mw, hour_edges, baseline=None, color=REFERENCE, lw=1.8,
                      label=f"Normalprofil bei {german_decimal(normal_peak.item(), 3)} MW")
         upper.stairs(dispatch.transfer_mw, hour_edges, baseline=None, color=CONTROL, lw=2.1,
-                     label="Bezug nach Betreiberkommando")
+                     label="Bezug nach Anweisung des Netzbetreibers")
         upper.set(ylabel="Bezug [MW]", ylim=(0, max(flexible.request_mw) * 1.14))
         upper.yaxis.set_major_locator(MultipleLocator(.5))
         upper.yaxis.set_major_formatter(FuncFormatter(lambda value, _: german_decimal(value)))
@@ -172,7 +172,7 @@ def critical_day(tables, output):
         lower.stairs(dispatch.transfer_max_line_pct_without_command, hour_edges, baseline=None,
                      color=CRITICAL, lw=1.8, label="Normalprofil ohne Begrenzung")
         lower.stairs(dispatch.transfer_max_line_pct, hour_edges, baseline=None, color=CONTROL,
-                     lw=2.1, label="Nach Betreiberkommando")
+                     lw=2.1, label="Nach Anweisung des Netzbetreibers")
         lower.set(ylabel="Höchste Leitungsauslastung [%]",
                   xlabel=f"Stundenbeginn [h] · {start:%d.%m.%Y} · Oslo (Ortszeit)")
         lower.yaxis.set_major_locator(MultipleLocator(10))

@@ -1,6 +1,6 @@
 # Netzanschluss eines Großverbrauchers
 
-*Modellstudie mit Python und pandapower im 22-kV-CINELDI-Referenznetz*
+*Modellstudie mit Python und pandapower | 22-kV-CINELDI-Referenznetz | Stand 23. Dezember 2026*
 
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-blue) ![pandapower 3.2.1](https://img.shields.io/badge/pandapower-3.2.1-orange) ![Code unter MIT](https://img.shields.io/badge/Code-MIT-green)
 
@@ -8,7 +8,7 @@
 
 **Wie lässt sich ein Industriebetrieb anschließen, der auch bei Ersatzversorgung bis zu 2,5 MW benötigt?**
 
-Die **2,5 MW** sind in der untersuchten Variante mit rund **1 km Parallelleitungen** und etwas mehr als **8 MVA** am jeweils aktiven Einspeisepunkt möglich. Ohne zusätzliche Maßnahmen ist bei 8 MVA und 1,000 pu in beiden Zuständen eine Lastspitze von rund **0,91 MW** möglich. Im Normalbetrieb allein sind es **1,57 MW**.
+Für **2,5 MW** braucht der Betrieb in der untersuchten Variante rund **1 km Parallelleitungen** und etwas mehr als **8 MVA** am jeweils aktiven Einspeisepunkt. Im bestehenden Netz sind bei 8 MVA und 1,000 pu in beiden Schaltzuständen rund **0,91 MW** möglich, im Normalbetrieb allein **1,57 MW**.
 
 | Variante | Normalbetrieb | Ersatzversorgung |
 | --- | --- | --- |
@@ -17,7 +17,13 @@ Die **2,5 MW** sind in der untersuchten Variante mit rund **1 km Parallelleitung
 
 Die höhere Lastspitze im Normalbetrieb lässt sich auch ohne Netzausbau nutzen, wenn der Betrieb seinen Bezug auf Anweisung des Netzbetreibers vor der Wiederzuschaltung um bis zu 0,662 MW senken kann.
 
-[Kurzfassung (PDF)](results/reports/Netzanschluss_Grossverbraucher_Kurzfassung_DE.pdf) | [Fachbericht (PDF)](results/reports/Netzanschluss_Grossverbraucher_Bericht_DE.pdf) | [Methodik](METHODIK.md)
+![Netzausschnitt mit Normaleinspeisung an Knoten 1, Industriebetrieb an Knoten 46 und Ersatzversorgung an Knoten 62](results/figures/netzschema.png)
+
+*Der Industriebetrieb liegt an Knoten 46. Grün markiert sind die Abschnitte, für die eine Parallelleitung untersucht wurde.*
+
+Betrachtet wird nur der Ausfall der Leitung 1–2. Einspeiseleistung, Spannungsband und Lastprofil des Betriebs sind Annahmen.
+
+[Kurzfassung (PDF)](results/reports/Netzanschluss_Grossverbraucher_Kurzfassung_DE.pdf) | [Bericht (PDF)](results/reports/Netzanschluss_Grossverbraucher_Bericht_DE.pdf) | [Methodik](METHODIK.md) | [Quellen](THIRD_PARTY.md)
 
 <details>
 <summary>English summary</summary>
@@ -25,6 +31,7 @@ Die höhere Lastspitze im Normalbetrieb lässt sich auch ohne Netzausbau nutzen,
 In the 22 kV CINELDI reference grid, supplying a 2.5 MW industrial load under both operating conditions requires about 1 km of parallel lines. The reinforcement option requires 8.37 MVA at 1.020 pu in normal operation and 8.16 MVA at 1.000 pu under backup supply.
 
 With the existing lines and 6 MVA available at 1.000 pu, the maximum demand is 0.409 MW in normal operation and 0.475 MW under backup supply. At 8 MVA and the same voltage, the respective limits rise to 1.57 MW and about 0.91 MW. To use the higher peak, the plant must be able to reduce demand by up to 0.662 MW before reconnection. The study covers a single outage with backup supply from bus 62.
+
 </details>
 
 ## Fragestellung und Vorgehen
@@ -37,7 +44,7 @@ Für beide Schaltungen berücksichtigt die Studie dieselben 8.760 Stunden des Re
 
 ### Anschluss ohne Bezugsbegrenzung
 
-Wie hoch die Lastspitze des Betriebs ausfallen darf, hängt davon ab, welcher Engpass im jeweiligen Schaltzustand zuerst auftritt.
+Wie hoch die Lastspitze des Betriebs sein darf, hängt vom jeweiligen Schaltzustand ab.
 
 | Verfügbare Einspeiseleistung bei 1,000 pu | Normalbetrieb | Ersatzversorgung | In beiden Zuständen möglich |
 | --- | ---: | ---: | ---: |
@@ -46,11 +53,11 @@ Wie hoch die Lastspitze des Betriebs ausfallen darf, hängt davon ab, welcher En
 
 Bei 6 MVA begrenzt die verfügbare Einspeiseleistung den Bezug in beiden Fällen. Bei 8 MVA ist im Normalbetrieb die Spannung an Knoten 96 maßgebend, während bei Ersatzversorgung die Leitung 59–60 ihre Stromgrenze erreicht. [Daten](results/tables/peak_supply_curve.csv)
 
-### Flexible und betreiberseitige Begrenzung
+### Flexibler Bezug und Begrenzung durch den Netzbetreiber
 
 Würde der Betrieb sein Normalprofil mit 1,57 MW Spitze nach dem Umschalten unverändert beibehalten, käme es in 110 Stunden des Referenzjahres zu Grenzverletzungen. Eine feste Bezugsgrenze von rund 0,91 MW verhindert diese Überschreitungen. [Daten](results/tables/transfer_option.csv)
 
-![Bezugsleistung und höchste Leitungsauslastung am kritischen Tag vor und nach dem Betreiberkommando](results/figures/kritischer_tag.png)
+![Bezugsleistung und höchste Leitungsauslastung am kritischen Tag vor und nach der Anweisung des Netzbetreibers](results/figures/kritischer_tag.png)
 
 *Die obere Grafik vergleicht den angefragten Bedarf mit dem Normalprofil. Die untere zeigt, wie die Begrenzung des Normalprofils die Leitungen entlastet.*
 
@@ -58,7 +65,7 @@ Beim angefragten Profil mit **2,5 MW** Spitze bleiben trotz stündlicher Anpassu
 
 ### Verstärkung
 
-Die [drei Parallelleitungen](results/tables/parallel_line_lengths.csv) entlasten die Abschnitte 52–53, 58–59 und 59–60. Bei 1,000 pu am Einspeisepunkt tritt im Normalbetrieb trotzdem in 173 Stunden Unterspannung auf. Die Spannungsschwelle für diese Variante liegt bei rund 1,0066 pu.
+Die [drei Parallelleitungen](results/tables/parallel_line_lengths.csv) entlasten die Abschnitte 52–53, 58–59 und 59–60. Bei 1,000 pu am Einspeisepunkt tritt im Normalbetrieb trotzdem in 173 Stunden Unterspannung auf. Erst ab rund 1,0066 pu tritt sie nicht mehr auf.
 
 Bei den oben angegebenen Sollwerten von 1,020 und 1,000 pu halten beide Schaltungen die Spannungs- und Stromgrenzen ein. Die benötigten 8,37 und 8,16 MVA umfassen jeweils auch die Bestandslasten. [Ergebnisse der Verstärkung](results/tables/reinforcement_cases.csv)
 
@@ -76,28 +83,44 @@ Für eine Anschlussentscheidung müssen Netzbetreiber und Betrieb die verfügbar
 
 ## Reproduktion
 
-Die Berechnung läuft mit Python 3.11 und benötigt einen Internetzugang für die Installation und den ersten Abruf des CINELDI-Archivs. Das Downloadskript prüft das Archiv anhand des [Manifests](data/cineldi_manifest.json) und verwendet es bei späteren Aufrufen wieder.
+Unter Linux mit Python 3.11 im Projektverzeichnis:
 
 ```bash
 python3.11 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m pip install -r requirements-docs.txt
 .venv/bin/python scripts/download_data.py
-.venv/bin/python scripts/reproduce.py
-.venv/bin/python scripts/plot_results.py
-.venv/bin/python scripts/write_summary.py
-.venv/bin/python scripts/write_report.py
 .venv/bin/python scripts/verify_delivery.py
 PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
 ```
 
-`reproduce.py` erstellt zunächst 22 Tabellen und leitet daraus die [Entscheidungstabelle](results/tables/decision_table.csv) und die [Validierungsdaten](results/data/validation.json) ab. Mit `--output-dir` lässt sich das Zielverzeichnis der Tabellen ändern. Wer nur die beiden abgeleiteten Dateien benötigt, kann mit `.venv/bin/python scripts/write_delivery_data.py` die vorhandenen Tabellen auswerten. Die vollständige Rechnung dauerte lokal rund 11 Minuten, die Prüfung mit `verify_delivery.py` rund 9 Sekunden.
+`download_data.py` lädt das CINELDI-Archiv beim ersten Aufruf herunter und prüft es anhand des [Manifests](data/cineldi_manifest.json). `verify_delivery.py` rechnet die wichtigsten Ergebnisse in rund 9 Sekunden nach.
+
+Die vollständige Rechnung dauerte lokal rund 11 Minuten:
+
+```bash
+.venv/bin/python scripts/reproduce.py
+.venv/bin/python scripts/plot_results.py
+.venv/bin/python scripts/write_summary.py
+.venv/bin/python scripts/write_report.py
+```
+
+`reproduce.py` erstellt zunächst 22 Tabellen und leitet daraus die [Entscheidungstabelle](results/tables/decision_table.csv) und die [Validierungsdaten](results/data/validation.json) ab. Mit `--output-dir` lässt sich das Zielverzeichnis der Tabellen ändern. Wer nur die beiden abgeleiteten Dateien benötigt, kann mit `.venv/bin/python scripts/write_delivery_data.py` die vorhandenen Tabellen auswerten.
 
 ## Projektstruktur
 
-- [Konfiguration](config/) und [Datenbasis](data/) beschreiben die Annahmen und die Herkunft der Eingaben. Das Rohdatenarchiv unter `data/raw/` wird separat bezogen.
-- [Rechenmodule](src/grossverbraucher/), [Skripte](scripts/) und [Tests](tests/) enthalten das Modell, die Auswertung und die automatisierten Prüfungen.
-- Die Ergebnisse liegen als [Tabellen](results/tables/), [Grafiken](results/figures/) und [Berichte](results/reports/) vor.
+```text
+config/                Parameter der Studie
+data/                  Manifest des CINELDI-Archivs (Rohdaten unter data/raw/)
+src/grossverbraucher/  Netzmodell, Bezugsgrenzen und Auswertung
+scripts/               Berechnung, Grafiken, Berichte, Prüfung
+tests/                 Automatisierte Tests
+results/
+  tables/              Ergebnistabellen
+  data/                Validierungsdaten
+  figures/             Grafiken
+  reports/             Kurzfassung und Bericht
+```
 
 ## Quellen und Lizenz
 
